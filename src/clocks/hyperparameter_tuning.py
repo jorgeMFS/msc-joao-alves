@@ -4,12 +4,21 @@ from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.exceptions import ConvergenceWarning
 import pandas as pd
 import numpy as np
 from pathlib import Path
-import time
+import time, os, warnings
+os.environ["PYTHONWARNINGS"] = "ignore"
+
 
 def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path, selected_folds=None):
+
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
+
+    def nao_convergiu(est, X, y):
+        en = est.named_steps["estimator"]
+        return float(en.n_iter_ >= en.max_iter)
 
     output_path = Path(output_path)
 
@@ -18,7 +27,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
     if output_file.exists():
         df = pd.read_csv(output_file)
     else:
-        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio"])
+        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)"])
 
     class GeneFilter(BaseEstimator, TransformerMixin):
 
@@ -64,18 +73,24 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
             pipeline,
             grid,
             cv=GroupKFold(n_splits=5),
-            scoring="r2",
-            n_jobs=8
+            scoring={"r2": "r2", "nao_conv": nao_convergiu},
+            refit="r2",
+            n_jobs=4
         )
 
         search.fit(X_train, y_train, groups=groups_train)
 
         elapsed_time = time.time() - start
 
+        n_nao_conv = int(round((search.cv_results_["mean_test_nao_conv"] * 5).sum()))
+        nao_conv_escolhido = int(round(search.cv_results_["mean_test_nao_conv"][search.best_index_] * 5))
+
         data = pd.DataFrame({
             "Dataset": [dataset],
             "Alpha": [search.best_params_["estimator__alpha"]],
-            "L1 Ratio": [search.best_params_["estimator__l1_ratio"]]
+            "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
+            "Non Converged": [n_nao_conv],
+            "Non Converged (Best)": [nao_conv_escolhido]
         })
 
         df = pd.concat([df, data], ignore_index=True)
