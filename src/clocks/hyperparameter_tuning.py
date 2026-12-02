@@ -27,7 +27,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
     if output_file.exists():
         df = pd.read_csv(output_file)
     else:
-        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)", "Failed Fits", "Non Converged Fits", "Refit Non Converged"])
+        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)", "Failed Fits", "Refit Non Converged"])
 
     class GeneFilter(BaseEstimator, TransformerMixin):
 
@@ -95,7 +95,6 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
             "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
             "Non Converged": [n_nao_conv],
             "Non Converged (Best)": [nao_conv_escolhido],
-            "Non Converged Fits": [n_nao_conv],
             "Failed Fits": [n_falhas],
             "Refit Non Converged": [refit_nao_conv]
         })
