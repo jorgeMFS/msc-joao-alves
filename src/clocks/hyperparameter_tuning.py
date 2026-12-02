@@ -27,7 +27,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
     if output_file.exists():
         df = pd.read_csv(output_file)
     else:
-        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)"])
+        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)", "Failed Fits", "Non Converged Fits", "Refit Non Converged"])
 
     class GeneFilter(BaseEstimator, TransformerMixin):
 
@@ -82,15 +82,22 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
         elapsed_time = time.time() - start
 
-        n_nao_conv = int(round((search.cv_results_["mean_test_nao_conv"] * 5).sum()))
-        nao_conv_escolhido = int(round(search.cv_results_["mean_test_nao_conv"][search.best_index_] * 5))
+        splits = np.array([search.cv_results_[f"split{k}_test_nao_conv"] for k in range(5)])
+        n_falhas = int(np.isnan(splits).sum())
+        n_nao_conv = int(np.nansum(splits))
+        nao_conv_escolhido = int(np.nansum(splits[:, search.best_index_]))
+        en_final = search.best_estimator_.named_steps["estimator"]
+        refit_nao_conv = int(en_final.n_iter_ >= en_final.max_iter)
 
         data = pd.DataFrame({
             "Dataset": [dataset],
             "Alpha": [search.best_params_["estimator__alpha"]],
             "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
             "Non Converged": [n_nao_conv],
-            "Non Converged (Best)": [nao_conv_escolhido]
+            "Non Converged (Best)": [nao_conv_escolhido],
+            "Non Converged Fits": [n_nao_conv],
+            "Failed Fits": [n_falhas],
+            "Refit Non Converged": [refit_nao_conv]
         })
 
         df = pd.concat([df, data], ignore_index=True)
