@@ -8,12 +8,12 @@ from clocks.hyperparameter_tuning import clock_mortality_hyperparameters_LODO
 
 # Load data
 exprs = pd.read_csv(
-    "/kaggle/input/datasets/joaoalvess/expression/Expression_data_absolute_rodents_Scaled.csv",
+    "/data/home/joao.alves21/storage/data/Expression_data_absolute_rodents_Scaled.csv",
     index_col=0
 )
 
 sample_table = pd.read_csv(
-    "/kaggle/input/datasets/joaoalvess/metadata/table_Zenodo_complete.csv"
+    "/data/home/joao.alves21/storage/data/table_Zenodo_complete.csv"
 )
 
 
@@ -35,7 +35,7 @@ df = clock_mortality_hyperparameters_LODO(
     test_samples,
     centered_exprs,
     folds,
-    "/kaggle/working/",
+    "/data/home/joao.alves21/storage/results",
     sel_folds
 )
 
