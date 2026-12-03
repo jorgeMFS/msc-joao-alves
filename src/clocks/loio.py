@@ -39,7 +39,8 @@ def loio_splits(sample_table, train_samples):
         comp2 = folds.iloc[row]["Component2"]
 
         test_fold[row] = sample_table[(sample_table["Source"] == dataset) & 
-                                      (sample_table["Family"] == family)]
+                                      (sample_table["Family"] == family) &
+                                      ((sample_table["Source"] == dataset) & (sample_table["Family"] == "Control"))]
 
         train_fold[row] = sample_table[~(
             (sample_table["Source"] == dataset) |
@@ -50,13 +51,15 @@ def loio_splits(sample_table, train_samples):
             (sample_table["Component2"] == comp2)
             )]
 
-        test_idx = test_fold[row].index.to_numpy()
+        test_idx = sample_table.index.get_indexer(test_fold[row].index)
 
         if dataset in valid_datasets:
 
-            train_idx = train_fold[row].index[
-                train_fold[row]["Sample"].isin(train_samples_ids)
-            ].to_numpy()
+            train_idx = sample_table.index.get_indexer(
+                train_fold[row].index[
+                    train_fold[row]["Sample"].isin(train_samples_ids)
+                ]
+            )
 
             folds_final[(dataset, family)] = (train_idx, test_idx)
 
