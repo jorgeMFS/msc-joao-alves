@@ -203,6 +203,17 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
 
         search.fit(X_train, y_train, groups=groups_train)
 
+        cv_results = pd.DataFrame(search.cv_results_)
+
+        cv_results["Dataset"] = dataset
+        cv_results["Family"] = family
+
+        cv_results.to_csv(
+            output_path / f"cv_results_LOIO_{dataset}_{family}.csv",
+            index=False,
+            encoding="utf-8"
+        )
+
         elapsed_time = time.time() - start
 
         splits = np.array([search.cv_results_[f"split{k}_test_nao_conv"] for k in range(5)])
