@@ -111,7 +111,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
 
 
-def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path, selected_folds=None):
+def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path, lodo_folds, lodo_hyperparameters, selected_folds=None):
 
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
@@ -126,7 +126,7 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
     if output_file.exists():
         df = pd.read_csv(output_file)
     else:
-        df = pd.DataFrame(columns=["Dataset", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)", "Failed Fits", "Refit Non Converged"])
+        df = pd.DataFrame(columns=["Dataset", "Family", "Alpha", "L1 Ratio", "Non Converged", "Non Converged (Best)", "Failed Fits", "Refit Non Converged"])
 
     class GeneFilter(BaseEstimator, TransformerMixin):
 
@@ -150,17 +150,41 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
         "estimator__l1_ratio": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
     }
 
-    for dataset, fold in folds.items():
-
-        start = time.time()
+    for (dataset, family), fold in folds.items():
 
         if selected_folds is not None and dataset not in selected_folds:
             continue
 
-        if dataset in df["Dataset"].values:
+        if ((df["Dataset"] == dataset) & (df["Family"] == family)).any():
             continue
 
+        start = time.time()
+
         train_idx = fold[0]
+
+        lodo_train_idx = lodo_folds[dataset][0]
+
+        if np.array_equal(np.sort(train_idx), np.sort(lodo_train_idx)):
+
+            hp = lodo_hyperparameters[
+                lodo_hyperparameters["Dataset"] == dataset
+            ].iloc[0]
+
+            data = pd.DataFrame({
+                "Dataset": [dataset],
+                "Family": [family],
+                "Alpha": [hp["Alpha"]],
+                "L1 Ratio": [hp["L1 Ratio"]],
+                "Non Converged": [np.nan],
+                "Non Converged (Best)": [np.nan],
+                "Failed Fits": [np.nan],
+                "Refit Non Converged": [np.nan]
+            })
+
+            df = pd.concat([df, data], ignore_index=True)
+            df.to_csv(output_file, index=False, encoding="utf-8")
+
+            continue
 
         groups_train = sample_table["Source"].iloc[train_idx]
 
@@ -189,19 +213,20 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
         refit_nao_conv = int(en_final.n_iter_ >= en_final.max_iter)
 
         data = pd.DataFrame({
-            "Dataset": [dataset],
-            "Alpha": [search.best_params_["estimator__alpha"]],
-            "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
-            "Non Converged": [n_nao_conv],
-            "Non Converged (Best)": [nao_conv_escolhido],
-            "Failed Fits": [n_falhas],
-            "Refit Non Converged": [refit_nao_conv]
-        })
+                "Dataset": [dataset],
+                "Family": [family],
+                "Alpha": [search.best_params_["estimator__alpha"]],
+                "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
+                "Non Converged": [n_nao_conv],
+                "Non Converged (Best)": [nao_conv_escolhido],
+                "Failed Fits": [n_falhas],
+                "Refit Non Converged": [refit_nao_conv]
+            })
 
         df = pd.concat([df, data], ignore_index=True)
 
         df.to_csv(output_file, index=False, encoding="utf-8")
 
-        print(f"Fold {dataset}: {elapsed_time:.2f} seconds")
+        print(f"Fold {dataset} - {family}: {elapsed_time:.2f} seconds")
 
     return df
