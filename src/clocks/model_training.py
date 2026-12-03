@@ -102,9 +102,9 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
         def transform(self, X):
             return X.loc[:, self.mask_]
 
-    for dataset, fold in folds.items():
+    for (dataset, family), fold in folds.items():
 
-        hp_fold = hyperparameters[hyperparameters["Dataset"]==dataset]
+        hp_fold = hyperparameters[(hyperparameters["Dataset"] == dataset) & (hyperparameters["Family"] == family)]
         alpha = hp_fold["Alpha"].iloc[0]
         l1_ratio = hp_fold["L1 Ratio"].iloc[0]
 
@@ -128,7 +128,7 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
 
             pipeline.fit(X_train, y_train)
 
-        non_convergence[dataset] = sum(
+        non_convergence[(dataset, family)] = sum(
             issubclass(w.category, ConvergenceWarning)
             for w in caught_warnings
         )
@@ -143,10 +143,14 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
 
     predictions.to_csv(output_path / "predictions_mortality_LOIO.csv", index=False, encoding = "utf-8")
 
-    pd.DataFrame(
-        non_convergence.items(), columns=["Dataset", "Non_converged"]).to_csv(
-        output_path / "non_convergence_LOIO.csv",
-        index=False
+    pd.DataFrame([
+    {"Dataset": dataset,
+     "Family": family,
+     "Non_converged": count
+    }
+    for (dataset, family), count in non_convergence.items()]).to_csv(
+    output_path / "non_convergence_LOIO.csv",
+    index=False
     )
 
     return predictions
