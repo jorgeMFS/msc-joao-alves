@@ -29,35 +29,6 @@ def transcriptomic_clock_mortality_LODO(sample_table, exprs, folds, hyperparamet
         def transform(self, X):
             return X.loc[:, self.mask_]
 
-    for source, tissue in predictions[["Source", "Tissue"]].drop_duplicates().itertuples(index=False, name=None):
-
-        control_mask = (
-            (predictions["Source"] == source) &
-            (predictions["Tissue"] == tissue) &
-            (predictions["Intervention"] == "Control") &
-            (predictions["Expected_Hazard.log10"].notna())
-        )
-
-        group_mask = (
-            (predictions["Source"] == source) &
-            (predictions["Tissue"] == tissue)
-        )
-
-        control_median = np.median(
-            predictions.loc[control_mask, "Expected_Hazard.log10"]
-        )
-        
-        predictions.loc[group_mask, "Expected_Hazard_centered"] = (
-            predictions.loc[group_mask, "Expected_Hazard.log10"] - control_median
-        )
-
-        control_samples = predictions.loc[control_mask, "Sample"]
-        group_samples = predictions.loc[group_mask, "Sample"]
-
-        control_expr_median = exprs[control_samples].median(axis=1)
-
-        exprs[group_samples] = exprs[group_samples].sub(control_expr_median, axis=0)
-
     for dataset, fold in folds.items():
 
         hp_fold = hyperparameters[hyperparameters["Dataset"]==dataset]
@@ -130,35 +101,6 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
 
         def transform(self, X):
             return X.loc[:, self.mask_]
-
-    for source, tissue in predictions[["Source", "Tissue"]].drop_duplicates().itertuples(index=False, name=None):
-
-        control_mask = (
-            (predictions["Source"] == source) &
-            (predictions["Tissue"] == tissue) &
-            (predictions["Intervention"] == "Control") &
-            (predictions["Expected_Hazard.log10"].notna())
-        )
-
-        group_mask = (
-            (predictions["Source"] == source) &
-            (predictions["Tissue"] == tissue)
-        )
-
-        control_median = np.median(
-            predictions.loc[control_mask, "Expected_Hazard.log10"]
-        )
-        
-        predictions.loc[group_mask, "Expected_Hazard_centered"] = (
-            predictions.loc[group_mask, "Expected_Hazard.log10"] - control_median
-        )
-
-        control_samples = predictions.loc[control_mask, "Sample"]
-        group_samples = predictions.loc[group_mask, "Sample"]
-
-        control_expr_median = exprs[control_samples].median(axis=1)
-
-        exprs[group_samples] = exprs[group_samples].sub(control_expr_median, axis=0)
 
     for dataset, fold in folds.items():
 
