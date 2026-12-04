@@ -88,8 +88,7 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
 
     non_convergence = {}
 
-    predictions = sample_table.copy()
-    predictions["Predicted_Expected_Hazard"] = pd.NA
+    resultados = []
 
     class GeneFilter(BaseEstimator, TransformerMixin):
 
@@ -116,10 +115,10 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
         train_idx = fold[0]
         test_idx = fold[1]
 
-        X_train = exprs[predictions["Sample"].iloc[train_idx]].T
-        X_test = exprs[predictions["Sample"].iloc[test_idx]].T
+        X_train = exprs[sample_table["Sample"].iloc[train_idx]].T
+        X_test = exprs[sample_table["Sample"].iloc[test_idx]].T
 
-        y_train = predictions["Expected_Hazard_centered"].iloc[train_idx]
+        y_train = sample_table["Expected_Hazard_centered"].iloc[train_idx]
 
         with warnings.catch_warnings(record=True) as caught_warnings:
             warnings.simplefilter("always", ConvergenceWarning)
@@ -137,7 +136,14 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
             predictions.index[test_idx],
             "Predicted_Expected_Hazard"
         ] = y_pred
-        
+
+        par = sample_table.iloc[test_idx].copy()
+        par["LOIO_Dataset"] = dataset
+        par["LOIO_Family"] = family
+        par["Predicted_Expected_Hazard"] = y_pred
+        resultados.append(par)
+
+    predictions = pd.concat(resultados, ignore_index=True)
 
     predictions.to_csv(output_path / "predictions_mortality_LOIO.csv", index=False, encoding = "utf-8")
 
