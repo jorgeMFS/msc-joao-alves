@@ -2,8 +2,8 @@
 import pandas as pd
 
 from clocks.training_data import center_data, clean_samples
-from clocks.lodo import lodo_splits
-from clocks.hyperparameter_tuning import clock_mortality_hyperparameters_LODO
+from clocks.loio import loio_splits
+from clocks.hyperparameter_tuning import clock_mortality_hyperparameters_LOIO
 
 
 # Load data
@@ -29,13 +29,12 @@ nan_after = centered_exprs.isna().mean().mean() * 100
 print(f"Proportion of NAs before centering: {nan_before} \nProportion of NAs after centering: {nan_after}")
 
 # Run pipeline
-sel_folds = ["GSE108379", "GSE101657"]
+#sel_folds = ["GSE108379", "GSE101657"]
 
-df = clock_mortality_hyperparameters_LODO(
+df = clock_mortality_hyperparameters_LOIO(
     test_samples,
     centered_exprs,
     folds,
     "/data/home/joao.alves21/storage/results",
-    sel_folds
 )
 
