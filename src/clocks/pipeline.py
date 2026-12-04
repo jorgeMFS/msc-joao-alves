@@ -2,7 +2,8 @@
 import pandas as pd
 
 from clocks.training_data import center_data, clean_samples
-from clocks.loio import loio_splits, lodo_splits
+from clocks.loio import loio_splits
+from clocks.lodo import lodo_splits
 from clocks.hyperparameter_tuning import clock_mortality_hyperparameters_LOIO
 
 
