@@ -1,4 +1,5 @@
 from sklearn.model_selection import LeaveOneGroupOut
+from sklearn.exceptions import ConvergenceWarning
 import numpy as np
 
 def lodo_splits(sample_table, train_samples, group_col="Source"):
