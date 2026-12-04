@@ -16,7 +16,7 @@ sample_table = pd.read_csv(
     "/data/home/joao.alves21/storage/data/table_Zenodo_complete.csv"
 )
 
-loio_hyperparameters = pd.read_csv(
+lodo_hyperparameters = pd.read_csv(
     "/data/home/joao.alves21/storage/results/hyperparameters_mortality_LODO.csv"
 )
 
@@ -42,6 +42,6 @@ df = clock_mortality_hyperparameters_LOIO(
     folds,
     "/data/home/joao.alves21/storage/results",
     lodo_folds,
-    loio_hyperparameters
+    lodo_hyperparameters
 )
 
