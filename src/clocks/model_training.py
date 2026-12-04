@@ -17,7 +17,6 @@ def transcriptomic_clock_mortality_LODO(sample_table, exprs, folds, hyperparamet
     non_convergence = {}
 
     predictions = sample_table.copy()
-    predictions["Expected_Hazard_centered"] = predictions["Expected_Hazard.log10"]
     predictions["Predicted_Expected_Hazard"] = pd.NA
 
     class GeneFilter(BaseEstimator, TransformerMixin):
@@ -90,7 +89,6 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
     non_convergence = {}
 
     predictions = sample_table.copy()
-    predictions["Expected_Hazard_centered"] = predictions["Expected_Hazard.log10"]
     predictions["Predicted_Expected_Hazard"] = pd.NA
 
     class GeneFilter(BaseEstimator, TransformerMixin):
