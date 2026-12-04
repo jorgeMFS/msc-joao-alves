@@ -8,7 +8,7 @@ from sklearn.exceptions import ConvergenceWarning
 import pandas as pd
 import numpy as np
 from pathlib import Path
-import time, warnings
+import time, os, warnings
 os.environ["PYTHONWARNINGS"] = "ignore"
 
 
