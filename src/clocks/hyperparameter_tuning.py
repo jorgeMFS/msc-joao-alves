@@ -8,7 +8,7 @@ from sklearn.exceptions import ConvergenceWarning
 import pandas as pd
 import numpy as np
 from pathlib import Path
-import time, os, warnings
+import time, warnings
 os.environ["PYTHONWARNINGS"] = "ignore"
 
 
@@ -75,7 +75,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
             cv=GroupKFold(n_splits=5),
             scoring={"r2": "r2", "nao_conv": nao_convergiu},
             refit="r2",
-            n_jobs=-1
+            n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
         )
 
         search.fit(X_train, y_train, groups=groups_train)
@@ -111,7 +111,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
 
 
-def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path, loio_folds, loio_hyperparameters, selected_folds=None):
+def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path, lodo_folds, lodo_hyperparameters, selected_folds=None):
 
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
@@ -198,7 +198,7 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
             cv=GroupKFold(n_splits=5),
             scoring={"r2": "r2", "nao_conv": nao_convergiu},
             refit="r2",
-            n_jobs=-1
+            n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
         )
 
         search.fit(X_train, y_train, groups=groups_train)
