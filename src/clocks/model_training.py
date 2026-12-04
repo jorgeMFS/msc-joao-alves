@@ -132,11 +132,6 @@ def transcriptomic_clock_mortality_LOIO(sample_table, exprs, folds, hyperparamet
 
         y_pred = pipeline.predict(X_test)
 
-        predictions.loc[
-            predictions.index[test_idx],
-            "Predicted_Expected_Hazard"
-        ] = y_pred
-
         par = sample_table.iloc[test_idx].copy()
         par["LOIO_Dataset"] = dataset
         par["LOIO_Family"] = family
