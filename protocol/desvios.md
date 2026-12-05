@@ -6,4 +6,4 @@
   
 # Desvios do Pré registo 04/12/26
 
-Os modelos não convergiram, no entanto a maior diferença para a Ridge exata é de 6.4% do desvio padrão das previsões, sendo a correlação entre ambos os modelos superior a 0.999
+Os modelos não convergiram, no entanto a maior diferença para a Ridge exata é 0.0126 com desvio padrão 0.1983, sendo a correlação entre ambos os modelos 0.99971 (para GSE101657)
