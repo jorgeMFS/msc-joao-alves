@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-def tage(prediction_table, output_path):
+def tage(prediction_table, output_path, LOO="LODO"):
 
     dict = {}
     values = {}
@@ -23,4 +23,8 @@ def tage(prediction_table, output_path):
     for items in dict.items():
         values[items[0]] = np.mean(items[1])
 
-    pd.Series(values).rename_axis(["Dataset", "Strain", "Sex"]).to_csv(output_path / "tage.csv", header=["Mean_Expected_Predicted_Hazard"])
+    if LOO == "LODO":
+        pd.Series(values).rename_axis(["Dataset", "Strain", "Sex"]).to_csv(output_path / "tage_LODO.csv", header=["Mean_Expected_Predicted_Hazard"])
+    if LOO == "LOIO":
+        pd.Series(values).rename_axis(["Dataset", "Strain", "Sex"]).to_csv(output_path / "tage_LOIO.csv", header=["Mean_Expected_Predicted_Hazard"])
+    
