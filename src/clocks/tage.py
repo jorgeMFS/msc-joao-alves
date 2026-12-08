@@ -119,7 +119,10 @@ def tage_LODO(prediction_table, output_path):
                 "Strain": strain,
                 "Sex": sex,
                 "Intervention": intervention,
+                "Family": treated_df["Family"].iloc[0],
                 "Tissue": sample["Tissue"],
+                "n_treated": len(treated_df),
+                "n_ctrl": len(control_df),
                 "tAge": t_age,
                 "Lifespan_Effect": lifespan_effect
             })
@@ -133,3 +136,4 @@ def tage_LODO(prediction_table, output_path):
         Path(output_path) / "tAge_LODO.csv",
         index=False
     )
+
