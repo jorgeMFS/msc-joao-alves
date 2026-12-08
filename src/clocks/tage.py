@@ -134,11 +134,7 @@ def tage_LODO(prediction_table, output_path):
     
     family_mean = values.groupby("Family", as_index=False).agg(
         n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
-
-    family_mean = family_mean.rename(
-        columns={"Lifespan_Effect": "Mean_Lifespan_Effect"}
-    )
-
+    
     values.to_csv(
         Path(output_path) / "tage_LODO.csv",
         index=False
@@ -288,7 +284,6 @@ def tage_LOIO(prediction_table, output_path):
 
     family_mean = values.groupby("Family", as_index=False).agg(
         n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
-
 
     values.to_csv(
         Path(output_path) / "tage_LOIO.csv",
