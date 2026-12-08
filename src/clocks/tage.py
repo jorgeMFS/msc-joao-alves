@@ -11,10 +11,10 @@ def tage_LODO(prediction_table, output_path):
 
     special_strain_dict = {
         "Ames": "Ames control",
-        "Snell": "Snell, control",
-        "GHRKO": "GHRKO, control",
-        "Little": "Little, control",
-        "Kl KO": "129Sve/C57BL/6 mix"
+        "Snell": "Snell control",
+        "GHRKO": "GHRKO control",
+        "Little": "Little control",
+        "Kl deficiency": "129Sve/C57BL/6 mix"
     }
 
     df = prediction_table.rename(
@@ -31,21 +31,15 @@ def tage_LODO(prediction_table, output_path):
     ).copy()
 
     mask = ~(
-        (df["Intervention"] == "HF") &
+        (df["Family"] == "HF") &
         (df["Source"] == "PMID 34666007") &
         (df["Strain"].isin([
             "BXD63", "BXD27", "BXD43",
-            "BXD65", "BXD77", "BXD84"
+            "BXD65", "BXD77", "BXD84", "BXD48"
         ]))
     )
 
     df = df[mask].copy()
-
-    df.loc[
-        (df["Source"] == "GSE149029") &
-        (df["Intervention"] == "Control"),
-        "Age"
-    ] = 1092
 
     df["Treated"] = (df["Intervention"] != "Control").astype(int)
 
@@ -125,7 +119,6 @@ def tage_LODO(prediction_table, output_path):
                 "Strain": strain,
                 "Sex": sex,
                 "Intervention": intervention,
-                "Age": sample["Age"],
                 "Tissue": sample["Tissue"],
                 "Adjusted_Predicted_Hazard": prediction,
                 "tAge": t_age,
@@ -147,4 +140,3 @@ def tage_LODO(prediction_table, output_path):
         Path(output_path) / "tAge_LODO.csv",
         index=False
     )
-
