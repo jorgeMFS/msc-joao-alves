@@ -120,21 +120,14 @@ def tage_LODO(prediction_table, output_path):
                 "Sex": sex,
                 "Intervention": intervention,
                 "Tissue": sample["Tissue"],
-                "Adjusted_Predicted_Hazard": prediction,
                 "tAge": t_age,
                 "Lifespan_Effect": lifespan_effect
             })
 
     values = pd.DataFrame(values)
-
-    values = values.groupby(
-        ["Dataset", "Strain", "Sex", "Intervention", "Age"],
-        as_index=False
-    ).agg({
-        "Adjusted_Predicted_Hazard": "first",
-        "tAge": "first",
-        "Lifespan_Effect": "first"
-    })
+    values = values.drop_duplicates(
+    subset=["Dataset", "Strain", "Sex", "Intervention"]
+)
 
     values.to_csv(
         Path(output_path) / "tAge_LODO.csv",
