@@ -14,7 +14,7 @@ def tage_LODO(prediction_table, output_path):
         "Snell": "Snell control",
         "GHRKO": "GHRKO control",
         "Little": "Little control",
-        "Kl deficiency": "129Sve/C57BL/6 mix"
+        "Klotho deficiency": "129Sve/C57BL/6 mix"
     }
 
     df = prediction_table.rename(
