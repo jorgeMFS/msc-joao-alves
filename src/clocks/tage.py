@@ -131,16 +131,16 @@ def tage_LODO(prediction_table, output_path):
     values = values.drop_duplicates(
     subset=["Dataset", "Strain", "Sex", "Intervention"]
 )
-    family_mean = values.groupby(
-        "Family", as_index=False
-    )["Lifespan_Effect"].mean()
+    
+    family_mean = values.groupby("Family", as_index=False).agg(
+        n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
 
     family_mean = family_mean.rename(
         columns={"Lifespan_Effect": "Mean_Lifespan_Effect"}
     )
 
     values.to_csv(
-        Path(output_path) / "tAge_LODO.csv",
+        Path(output_path) / "tage_LODO.csv",
         index=False
     )
 
@@ -197,8 +197,8 @@ def tage_LOIO(prediction_table, output_path):
         ["LOIO_Dataset", "LOIO_Family"]):
 
 
-        groups = df.loc[
-            df["Treated"] == 1,
+        groups = pair_df.loc[
+            pair_df["Treated"] == 1,
             ["Source", "Strain", "Sex", "Intervention"]
         ].drop_duplicates()
 
@@ -211,30 +211,30 @@ def tage_LOIO(prediction_table, output_path):
 
             if strain in special_strain_dict:
 
-                group_df = df[
-                    (df["Source"] == dataset) &
-                    (df["Sex"] == sex) &
+                group_df = pair_df[
+                    (pair_df["Source"] == dataset) &
+                    (pair_df["Sex"] == sex) &
                     (
                         (
-                            (df["Strain"] == strain) &
-                            (df["Intervention"] == intervention)
+                            (pair_df["Strain"] == strain) &
+                            (pair_df["Intervention"] == intervention)
                         ) |
                         (
-                            (df["Strain"] == special_strain_dict[strain]) &
-                            (df["Intervention"] == "Control")
+                            (pair_df["Strain"] == special_strain_dict[strain]) &
+                            (pair_df["Intervention"] == "Control")
                         )
                     )
                 ].copy()
 
             else:
 
-                group_df = df[
-                    (df["Source"] == dataset) &
-                    (df["Strain"] == strain) &
-                    (df["Sex"] == sex) &
+                group_df = pair_df[
+                    (pair_df["Source"] == dataset) &
+                    (pair_df["Strain"] == strain) &
+                    (pair_df["Sex"] == sex) &
                     (
-                        (df["Intervention"] == intervention) |
-                        (df["Intervention"] == "Control")
+                        (pair_df["Intervention"] == intervention) |
+                        (pair_df["Intervention"] == "Control")
                     )
                 ].copy()
 
@@ -286,16 +286,12 @@ def tage_LOIO(prediction_table, output_path):
     subset=["Dataset", "Strain", "Sex", "Intervention"]
 )
 
-    family_mean = values.groupby(
-        "Family", as_index=False
-    )["Lifespan_Effect"].mean()
+    family_mean = values.groupby("Family", as_index=False).agg(
+        n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
 
-    family_mean = family_mean.rename(
-        columns={"Lifespan_Effect": "Mean_Lifespan_Effect"}
-    )
 
     values.to_csv(
-        Path(output_path) / "tAge_LOIO.csv",
+        Path(output_path) / "tage_LOIO.csv",
         index=False
     )
 
