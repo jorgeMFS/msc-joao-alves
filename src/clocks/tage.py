@@ -1,86 +1,150 @@
+
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from pathlib import Path
 
+
 def tage_LODO(prediction_table, output_path):
 
-    values = {}
-    groups = {}
-    special_strains = ["Ames", "Snell", "GHRKO", "Little, Kl KO"]
+    values = []
 
-    df = prediction_table.rename(columns={"Age.days": "Age"}).copy()
+    special_strain_dict = {
+        "Ames": "Ames control",
+        "Snell": "Snell, control",
+        "GHRKO": "GHRKO, control",
+        "Little": "Little, control",
+        "Kl KO": "129Sve/C57BL/6 mix"
+    }
 
-    df = df.dropna(
-        subset=["Predicted_Expected_Hazard", "Age", "Tissue", "Family"]
+    df = prediction_table.rename(
+        columns={"Age.days": "Age"}
     ).copy()
 
-    df["Treated"] = pd.NA
+    df = df.dropna(
+        subset=[
+            "Predicted_Expected_Hazard",
+            "Age",
+            "Tissue",
+            "Family"
+        ]
+    ).copy()
 
-    for row in range(len(df)):
+    mask = ~(
+        (df["Intervention"] == "HF") &
+        (df["Source"] == "PMID 34666007") &
+        (df["Strain"].isin([
+            "BXD63", "BXD27", "BXD43",
+            "BXD65", "BXD77", "BXD84"
+        ]))
+    )
 
-        dataset = df["Source"].iloc[row]
-        strain = df["Strain"].iloc[row]
-        sex = df["Sex"].iloc[row]
-        intervention = df["Intervention"].iloc[row]
+    df = df[mask].copy()
 
-        if df["Intervention"].iloc[row] == "Control":
-            df["Treated"].iloc[row] = 0
+    df.loc[
+        (df["Source"] == "GSE149029") &
+        (df["Intervention"] == "Control"),
+        "Age"
+    ] = 1092
+
+    df["Treated"] = (df["Intervention"] != "Control").astype(int)
+
+    groups = df.loc[
+        df["Treated"] == 1,
+        ["Source", "Strain", "Sex", "Intervention"]
+    ].drop_duplicates()
+
+    for row in groups.itertuples(index=False):
+
+        dataset = row.Source
+        strain = row.Strain
+        sex = row.Sex
+        intervention = row.Intervention
+
+        if strain in special_strain_dict:
+
+            group_df = df[
+                (df["Source"] == dataset) &
+                (df["Sex"] == sex) &
+                (
+                    (
+                        (df["Strain"] == strain) &
+                        (df["Intervention"] == intervention)
+                    ) |
+                    (
+                        (df["Strain"] == special_strain_dict[strain]) &
+                        (df["Intervention"] == "Control")
+                    )
+                )
+            ].copy()
+
         else:
-            df["Treated"].iloc[row] = 1
 
-        key = (dataset, strain, sex, intervention)
+            group_df = df[
+                (df["Source"] == dataset) &
+                (df["Strain"] == strain) &
+                (df["Sex"] == sex) &
+                (
+                    (df["Intervention"] == intervention) |
+                    (df["Intervention"] == "Control")
+                )
+            ].copy()
 
-        groups[key] = []
+        treated_df = group_df[
+            group_df["Intervention"] == intervention
+        ].copy()
 
-    for key, _ in groups.items():
+        control_df = group_df[
+            group_df["Intervention"] == "Control"
+        ].copy()
 
-        dataset = key[0]
-        strain = key[1]
-        sex = key[2]
-        intervention = key[3]
-
-        group_df = df[
-            (df["Source"] == dataset) &
-            (df["Strain"] == strain) &
-            (df["Sex"] == sex)]
-
-        treated_df = group_df[group_Df["Intervention"] == intervention]
-        control_df = group_df[group_Df["Intervention"] == "Control"]
+        if treated_df.empty or control_df.empty:
+            continue
 
         model = smf.ols(
             "Predicted_Expected_Hazard ~ Age + C(Tissue) + Treated",
-            data=df
-            ).fit()
+            data=group_df
+        ).fit()
 
-        df["Adjusted_Predicted_Hazard"][key] = model.predict(df[key])
-        df["tAge"][key] = model.params["Treated"]
-        df["Lifespan_Effect"] = np.log(treated_df["Estimate.Lifespan.99.9th_percentile"].mean() / control_df["Estimate.Lifespan.99.9th_percentile"].mean())
+        adjusted_hazard = model.predict(treated_df)
 
-        if key in groups and key != NA:
-            groups[key].append(df["Adjusted_tAge"].iloc[row])
-        else:
-            groups[key] = [df["Adjusted_tAge"].iloc[row]]
+        t_age = model.params["Treated"]
 
-    for key, items in groups.items():
+        lifespan_effect = np.log(
+            treated_df["Estimate.Lifespan.99.9th_percentile"].mean() /
+            control_df["Estimate.Lifespan.99.9th_percentile"].mean()
+        )
 
-        if key[2] not in special_strains:
-            if key[3] == 1:
-                values[key] = np.mean(items) - np.mean(groups[*key[:3],0])
-        elif key[2] in special_strains and key[2] != "Kl KO":
-            control_strain = f"{key[2]} control"
-            values[key] = np.mean(items) - np.mean(groups[key[0], control_strain, key[2:4]])
-        elif key[2] == "Kl KO":
-            values[key] = np.mean(items) - np.mean(np.concatenate([
-                                                groups[key[0], "129Sve", key[2:4]],
-                                                groups[key[0], "C57BL", key[2:4]],
-                                                groups[key[0], "6 mix", key[2:4]]
-                                            ]))
+        for (_, sample), prediction in zip(
+            treated_df.iterrows(),
+            adjusted_hazard
+        ):
 
+            values.append({
+                "Dataset": dataset,
+                "Strain": strain,
+                "Sex": sex,
+                "Intervention": intervention,
+                "Age": sample["Age"],
+                "Tissue": sample["Tissue"],
+                "Adjusted_Predicted_Hazard": prediction,
+                "tAge": t_age,
+                "Lifespan_Effect": lifespan_effect
+            })
 
-    pd.Series(df).rename_axis(
-        ["Dataset", "Strain", "Sex", "Treated"]
-    ).to_csv(
-        Path(output_path) / f"tage_LODO.csv",
-        header=["Mean_Expected_Predicted_Hazard"]
+    values = pd.DataFrame(values)
+
+    values = values.groupby(
+        ["Dataset", "Strain", "Sex", "Intervention", "Age"],
+        as_index=False
+    ).agg({
+        "Adjusted_Predicted_Hazard": "first",
+        "tAge": "first",
+        "Lifespan_Effect": "first"
+    })
+
+    values.to_csv(
+        Path(output_path) / "tAge_LODO.csv",
+        index=False
     )
+
