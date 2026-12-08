@@ -1,0 +1,52 @@
+# Calculate R in LODO and LOIO
+
+## #1 Load Packages
+
+```{r}
+library(here)
+library(boot)
+```
+
+## #2 Import Data
+
+```{r}
+LODO = read.csv(here("results","family_mean_LODO.csv"))
+LOIO = read.csv(here("results","family_mean_LOIO.csv"))
+```
+
+## #3 Remove Rows with NAs
+
+```{r}
+LODO = na.omit(LODO)
+LOIO = na.omit(LOIO)
+```
+
+## #4 Correlation Bootstrap
+
+```{r}
+cor_function = function(data, indices) {
+  d = data[indices, ]
+  cor(-d$tAge, d$Lifespan_Effect, method = "pearson")
+}
+
+r_LODO = boot(
+  data = LODO,
+  statistic = cor_function,
+  R = 10000
+)
+
+
+boot.ci(r_LODO, type = "perc", conf = 0.95)
+
+r_LOIO = boot(
+  data = LOIO,
+  statistic = cor_function,
+  R = 10000
+)
+
+
+boot.ci(r_LOIO, type = "perc", conf = 0.95)
+
+cat("LODO correlation:", r_LODO$t0, "\n")
+cat("LOIO correlation:", r_LOIO$t0, "\n")
+```
