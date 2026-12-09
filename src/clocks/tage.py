@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from pathlib import Path
+path = Path(__file__).resolve().parents[2]
 
 
 def tage_LODO(prediction_table, output_path):
