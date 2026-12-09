@@ -39,5 +39,51 @@ delta_r = boot(
   R = 10000
 )
 
-boot.ci(delta_r, type = "perc", conf = 0.90)
+ci = boot.ci(delta_r, type = "perc", conf = 0.90)
+ci
+```
+
+## #5 Sensitivity with 1022 days in the GSE149029 controls
+
+Os controlos do GSE149029 têm 1092 dias, o máximo dos machos em Dollé et al. 2011. Como o sexo é desconhecido, repete-se com 1022 dias, o máximo das fêmeas. Só muda o efeito no tempo de vida dos grupos desse dataset, porque log(L_tratados/1022) = log(L_tratados/1092) + log(1092/1022). Depois refazem se as médias por família como no tage.
+
+```{r}
+grupos_LODO = read.csv(here("results","tage_LODO.csv"))
+grupos_LOIO = read.csv(here("results","tage_LOIO.csv"))
+
+media_1022 = function(grupos) {
+  sel = grupos$Dataset == "GSE149029"
+  grupos$Lifespan_Effect[sel] = grupos$Lifespan_Effect[sel] + log(1092/1022)
+  aggregate(cbind(tAge, Lifespan_Effect) ~ Family, data = grupos, FUN = mean)
+}
+
+data_1022 = merge(media_1022(grupos_LODO), media_1022(grupos_LOIO), by = "Family")
+
+set.seed(123)
+delta_r_1022 = boot(
+  data = data_1022,
+  statistic = cor_diff,
+  R = 10000
+)
+
+ci_1022 = boot.ci(delta_r_1022, type = "perc", conf = 0.90)
+ci_1022
+```
+
+## #6 Save Results
+
+```{r}
+resultado = data.frame(
+  cenario = c("1092 dias", "1022 dias"),
+  r_LODO = c(cor(-data$tAge.x, data$Lifespan_Effect.x),
+             cor(-data_1022$tAge.x, data_1022$Lifespan_Effect.x)),
+  r_LOIO = c(cor(-data$tAge.y, data$Lifespan_Effect.y),
+             cor(-data_1022$tAge.y, data_1022$Lifespan_Effect.y)),
+  diferenca = c(delta_r$t0, delta_r_1022$t0),
+  IC90_inf = c(ci$percent[4], ci_1022$percent[4]),
+  IC90_sup = c(ci$percent[5], ci_1022$percent[5])
+)
+resultado
+
+write.csv(resultado, here("results","resultado_primario.csv"), row.names = FALSE)
 ```
