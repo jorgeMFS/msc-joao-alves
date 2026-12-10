@@ -1,0 +1,82 @@
+Dataset,Family,Alpha,L1 Ratio,Non Converged,Non Converged (Best),Failed Fits,Refit Non Converged
+GSE3150,Ames dwarf,0.1,0,216,5,0,1
+GSE3129,Snell dwarf,0.1,0,214,5,0,1
+GSE55272,Myc,0.1,0,,,,
+mexp153,Ames dwarf,0.1,0,216,5,0,1
+mexp153,Little,0.1,0,214,5,0,1
+GSE131754,Acarbose,0.1,0,215,5,0,1
+GSE131754,Rapa,0.1,0,215,5,0,1
+GSE131754,Protandim,0.1,0,,,,
+GSE131754,17aE2,0.1,0,212,5,0,1
+GSE131754,GHRKO,0.1,0,,,,
+GSE131754,Snell dwarf,0.1,0,214,5,0,1
+GSE81959,CR,0.1,0,215,5,0,1
+GSE36838,Exercise,0.1,0,,,,
+GSE36838,CR,0.1,0,215,5,0,1
+GSE36838,HF,0.1,0,213,5,0,1
+GSE36838,"HF, Exercise",0.1,0,213,5,0,1
+GSE36838,"HF, CR",0.1,0,215,5,0,1
+GSE46895,CR,0.1,0,216,5,0,1
+GSE46895,"Sirt1, CR",0.1,0,216,5,0,1
+GSE46895,Sirt1,0.1,0,,,,
+GSE51108,Little,0.1,0,213,5,0,1
+GSE26267,Dgat1,0.1,0,,,,
+GSE92486,CR,0.1,0,215,5,0,1
+GSE124772,CR,0.1,0,215,5,0,1
+GSE101657,HF,0.1,0,214,5,0,1
+GSE101657,Ketogenic diet,0.1,0,,,,
+GSE117188,Lmna,0.1,0,214,5,0,1
+GSE117188,"Lmna, Methionine",0.1,0,214,5,0,1
+GSE32609,Lmna,0.1,0,214,5,0,1
+GSE1093,Ames dwarf,0.1,0,215,5,0,1
+GSE40977,CR,0.1,0,214,5,0,1
+GSE40977,Rapa,0.1,0,215,5,0,1
+GSE48333,Rapa,0.1,0,216,5,0,1
+GSE48331,Rapa,0.1,0,214,5,0,1
+GSE49000,SRT2104,0.1,0,,,,
+GSE49000,CR,0.1,0,215,5,0,1
+GSE97074,Metformin,0.1,0,,,,
+GSE108379,"Nqo1, Cyb5r3",0.1,0,,,,
+GSE165409,Lmna,0.1,0,215,5,0,1
+Current,DMAG,0.1,0,,,,
+Current,Min,0.1,0,,,,
+Current,MitoQ,0.1,0,,,,
+Current,Rapa,0.1,0,213,5,0,1
+Current,bGPA,0.1,0,,,,
+Current,Cana,0.1,0,,,,
+Current,CC,0.1,0,,,,
+Current,GGA,0.1,0,,,,
+Current,NR,0.1,0,,,,
+Current,MIF098,0.1,0,,,,
+Current,BD,0.1,0,,,,
+Current,Capt,0.1,0,,,,
+Current,Leu,0.1,0,,,,
+Current,PB125,0.1,0,,,,
+Current,"Rapa, Acarbose",0.1,0,215,5,0,1
+Current,Sul,0.1,0,,,,
+Current,Syr,0.1,0,,,,
+Current,17aE2,0.1,0,215,5,0,1
+GSE127475,Rapa,0.1,0,215,5,0,1
+GSE127475,Terc,0.1,0,,,,
+GSE127475,"Terc, Rapa",0.1,0,215,5,0,1
+GSE190939,CR,0.1,0,214,5,0,1
+PMID 37289866,Slc6a6,0.1,0,,,,
+GSE134781,BubR1,0.1,0,212,5,0,1
+GSE134780,BubR1,0.1,0,213,5,0,1
+GSE149029,Ercc1,0.1,0,,,,
+GSE149029,"Ercc1, CR",0.1,0,215,5,0,1
+GSE149029,"Ercc1, Rapa",0.1,0,215,5,0,1
+GSE39699,Akt1,0.1,0,,,,
+GSE89272,Ames dwarf,0.1,0,216,5,0,1
+GSE54853,D-Glucosamine,0.1,0,,,,
+PMID 34666007,HF,0.1,0,215,5,0,1
+mexp2320,S6K1,0.1,0,,,,
+GSE155064,Low BCAA,0.1,0,,,,
+GSE86882,Spermidine,0.1,0,,,,
+GSE234563,nmrHas2,0.1,0,,,,
+GSE51202,Lmna,0.1,0,214,5,0,1
+GSE84390,PAPP-A,0.1,0,,,,
+GSE234667,Kl KO,0.1,0,215,5,0,1
+GSE52794,Kl KO,0.1,0,214,5,0,1
+GSE241904,Low amino acid,0.1,0,,,,
+GSE241904,Low isoleucine,0.1,0,,,,

@@ -1,0 +1,309 @@
+
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+from pathlib import Path
+path = Path(__file__).resolve().parents[2]
+
+
+def tage_LODO(prediction_table, output_path):
+
+# Porque os controlos do GSE não estavam atualizados, para poupar tempo de fazer as predições de novo:
+    tabela = pd.read_csv((path / "results" / "table_Zenodo_complete.csv"), usecols=["Sample", "Estimate.Lifespan.99.9th_percentile"])
+    prediction_table = prediction_table.drop(columns="Estimate.Lifespan.99.9th_percentile").merge(tabela, on="Sample", how="left")
+
+    values = []
+
+    special_strain_dict = {
+        "Ames": "Ames control",
+        "Snell": "Snell control",
+        "GHRKO": "GHRKO control",
+        "Little": "Little control",
+        "Klotho deficiency": "129Sve/C57BL/6 mix"
+    }
+
+    df = prediction_table.rename(
+        columns={"Age.days": "Age"}
+    ).copy()
+
+    df = df.dropna(
+        subset=[
+            "Predicted_Expected_Hazard",
+            "Age",
+            "Tissue",
+            "Family"
+        ]
+    ).copy()
+
+    mask = ~(
+        (df["Family"] == "HF") &
+        (df["Source"] == "PMID 34666007") &
+        (df["Strain"].isin([
+            "BXD63", "BXD27", "BXD43",
+            "BXD65", "BXD77", "BXD84", "BXD48"
+        ]))
+    )
+
+    df = df[mask].copy()
+
+    df["Treated"] = (df["Intervention"] != "Control").astype(int)
+
+    groups = df.loc[
+        df["Treated"] == 1,
+        ["Source", "Strain", "Sex", "Intervention"]
+    ].drop_duplicates()
+
+    for row in groups.itertuples(index=False):
+
+        dataset = row.Source
+        strain = row.Strain
+        sex = row.Sex
+        intervention = row.Intervention
+
+        if strain in special_strain_dict:
+
+            group_df = df[
+                (df["Source"] == dataset) &
+                (df["Sex"] == sex) &
+                (
+                    (
+                        (df["Strain"] == strain) &
+                        (df["Intervention"] == intervention)
+                    ) |
+                    (
+                        (df["Strain"] == special_strain_dict[strain]) &
+                        (df["Intervention"] == "Control")
+                    )
+                )
+            ].copy()
+
+        else:
+
+            group_df = df[
+                (df["Source"] == dataset) &
+                (df["Strain"] == strain) &
+                (df["Sex"] == sex) &
+                (
+                    (df["Intervention"] == intervention) |
+                    (df["Intervention"] == "Control")
+                )
+            ].copy()
+
+        treated_df = group_df[
+            group_df["Intervention"] == intervention
+        ].copy()
+
+        control_df = group_df[
+            group_df["Intervention"] == "Control"
+        ].copy()
+
+        if treated_df.empty or control_df.empty:
+            continue
+
+        model = smf.ols(
+            "Predicted_Expected_Hazard ~ Age + C(Tissue) + Treated",
+            data=group_df
+        ).fit()
+
+        adjusted_hazard = model.predict(treated_df)
+
+        t_age = model.params["Treated"]
+
+        lifespan_effect = np.log(
+            treated_df["Estimate.Lifespan.99.9th_percentile"].mean() /
+            control_df["Estimate.Lifespan.99.9th_percentile"].mean()
+        )
+
+        for (_, sample), prediction in zip(
+            treated_df.iterrows(),
+            adjusted_hazard
+        ):
+
+            values.append({
+                "Dataset": dataset,
+                "Strain": strain,
+                "Sex": sex,
+                "Intervention": intervention,
+                "Family": treated_df["Family"].iloc[0],
+                "Tissue": sample["Tissue"],
+                "n_treated": len(treated_df),
+                "n_ctrl": len(control_df),
+                "tAge": t_age,
+                "Lifespan_Effect": lifespan_effect
+            })
+
+    values = pd.DataFrame(values)
+    values = values.drop_duplicates(
+    subset=["Dataset", "Strain", "Sex", "Intervention"]
+)
+    
+    family_mean = values.groupby("Family", as_index=False).agg(
+        n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
+    
+    values.to_csv(
+        Path(output_path) / "tage_LODO.csv",
+        index=False
+    )
+
+    family_mean.to_csv(
+        Path(output_path) / "family_mean_LODO.csv",
+        index=False
+    )
+
+
+
+
+
+
+
+def tage_LOIO(prediction_table, output_path):
+
+# Porque os controlos do GSE não estavam atualizados, para poupar tempo de fazer as predições de novo:
+    tabela = pd.read_csv((path / "results" / "table_Zenodo_complete.csv"), usecols=["Sample", "Estimate.Lifespan.99.9th_percentile"])
+    prediction_table = prediction_table.drop(columns="Estimate.Lifespan.99.9th_percentile").merge(tabela, on="Sample", how="left")
+
+    values = []
+
+    special_strain_dict = {
+        "Ames": "Ames control",
+        "Snell": "Snell control",
+        "GHRKO": "GHRKO control",
+        "Little": "Little control",
+        "Klotho deficiency": "129Sve/C57BL/6 mix"
+    }
+
+    df = prediction_table.rename(
+        columns={"Age.days": "Age"}
+    ).copy()
+
+    df = df.dropna(
+        subset=[
+            "Predicted_Expected_Hazard",
+            "Age",
+            "Tissue",
+            "Family"
+        ]
+    ).copy()
+
+    mask = ~(
+        (df["Family"] == "HF") &
+        (df["Source"] == "PMID 34666007") &
+        (df["Strain"].isin([
+            "BXD63", "BXD27", "BXD43",
+            "BXD65", "BXD77", "BXD84", "BXD48"
+        ]))
+    )
+
+    df = df[mask].copy()
+
+    df["Treated"] = (df["Intervention"] != "Control").astype(int)
+
+    for (dataset, family), pair_df in df.groupby(
+        ["LOIO_Dataset", "LOIO_Family"]):
+
+
+        groups = pair_df.loc[
+            pair_df["Treated"] == 1,
+            ["Source", "Strain", "Sex", "Intervention"]
+        ].drop_duplicates()
+
+        for row in groups.itertuples(index=False):
+
+            dataset = row.Source
+            strain = row.Strain
+            sex = row.Sex
+            intervention = row.Intervention
+
+            if strain in special_strain_dict:
+
+                group_df = pair_df[
+                    (pair_df["Source"] == dataset) &
+                    (pair_df["Sex"] == sex) &
+                    (
+                        (
+                            (pair_df["Strain"] == strain) &
+                            (pair_df["Intervention"] == intervention)
+                        ) |
+                        (
+                            (pair_df["Strain"] == special_strain_dict[strain]) &
+                            (pair_df["Intervention"] == "Control")
+                        )
+                    )
+                ].copy()
+
+            else:
+
+                group_df = pair_df[
+                    (pair_df["Source"] == dataset) &
+                    (pair_df["Strain"] == strain) &
+                    (pair_df["Sex"] == sex) &
+                    (
+                        (pair_df["Intervention"] == intervention) |
+                        (pair_df["Intervention"] == "Control")
+                    )
+                ].copy()
+
+            treated_df = group_df[
+                group_df["Intervention"] == intervention
+            ].copy()
+
+            control_df = group_df[
+                group_df["Intervention"] == "Control"
+            ].copy()
+
+            if treated_df.empty or control_df.empty:
+                continue
+
+            model = smf.ols(
+                "Predicted_Expected_Hazard ~ Age + C(Tissue) + Treated",
+                data=group_df
+            ).fit()
+
+            adjusted_hazard = model.predict(treated_df)
+
+            t_age = model.params["Treated"]
+
+            lifespan_effect = np.log(
+                treated_df["Estimate.Lifespan.99.9th_percentile"].mean() /
+                control_df["Estimate.Lifespan.99.9th_percentile"].mean()
+            )
+
+            for (_, sample), prediction in zip(
+                treated_df.iterrows(),
+                adjusted_hazard
+            ):
+
+                values.append({
+                    "Dataset": dataset,
+                    "Strain": strain,
+                    "Sex": sex,
+                    "Intervention": intervention,
+                    "Family": treated_df["Family"].iloc[0],
+                    "Tissue": sample["Tissue"],
+                    "n_treated": len(treated_df),
+                    "n_ctrl": len(control_df),
+                    "tAge": t_age,
+                    "Lifespan_Effect": lifespan_effect
+                })
+
+    values = pd.DataFrame(values)
+    values = values.drop_duplicates(
+    subset=["Dataset", "Strain", "Sex", "Intervention"]
+)
+
+    family_mean = values.groupby("Family", as_index=False).agg(
+        n_groups=("tAge", "size"), tAge=("tAge", "mean"), Lifespan_Effect=("Lifespan_Effect", "mean"))
+
+    values.to_csv(
+        Path(output_path) / "tage_LOIO.csv",
+        index=False
+    )
+
+    family_mean.to_csv(
+        Path(output_path) / "family_mean_LOIO.csv",
+        index=False
+    )
+
+
+    
+

@@ -58,6 +58,17 @@ for (row in 1:nrow(data_annotation)) {
 }
 ```
 
+## #5 Change Estimated Lifespan on GSE149029 Controls
+
+Male mice would correspond to 1092 days and female mice to a different value, however the sex is unknown so we chose 1092 days.
+
+```{r}
+data_annotation$Estimate.Lifespan.99.9th_percentile[
+  data_annotation$Source == "GSE149029" &
+    data_annotation$Intervention == "Control"
+] = 1092
+```
+
 ## #5 Export File as .csv
 
 ```{r}
