@@ -8,5 +8,5 @@ results = Path(__file__).resolve().parents[2] / "results"
 
 pred_lodo = pd.read_csv(results / "predictions_age_LODO.csv")
 
-tage_LODO(pred_lodo, results)
+tage_LODO_chronoage(pred_lodo, results)
 
