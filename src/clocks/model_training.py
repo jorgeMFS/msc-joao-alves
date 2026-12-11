@@ -202,7 +202,7 @@ def transcriptomic_clock_chronological_LODO(sample_table, exprs, folds, hyperpar
         X_train = exprs[predictions["Sample"].iloc[train_idx]].T
         X_test = exprs[predictions["Sample"].iloc[test_idx]].T
 
-        y_train = predictions["Age.days"].iloc[train_idx]
+        y_train = predictions["Age_centered"].iloc[train_idx]
 
         with warnings.catch_warnings(record=True) as caught_warnings:
             warnings.simplefilter("always", ConvergenceWarning)
