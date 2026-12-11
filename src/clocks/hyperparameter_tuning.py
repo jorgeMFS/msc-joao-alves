@@ -303,7 +303,7 @@ def clock_chronoage_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
         X_train = exprs[sample_table["Sample"].iloc[train_idx]].T
 
-        y_train = sample_table["Age.days"].iloc[train_idx]
+        y_train = sample_table["Age_centered"].iloc[train_idx]
 
         search = GridSearchCV(
             pipeline,
