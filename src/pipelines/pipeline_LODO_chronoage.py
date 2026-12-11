@@ -1,9 +1,9 @@
 # Imports
 import pandas as pd
 
-from clocks.training_data import center_data, clean_samples
+from clocks.training_data import center_data_chronological, clean_samples_chronological
 from clocks.lodo import lodo_splits
-from clocks.model_training import transcriptomic_clock_mortality_LODO
+from clocks.model_training import transcriptomic_clock_chronological_LODO
 
 
 # Load data
@@ -16,13 +16,13 @@ sample_table = pd.read_csv(
     "/data/home/joao.alves21/storage/data/table_Zenodo_complete.csv"
 )
 
-hyperparameters = pd.read_csv("/data/home/joao.alves21/storage/results/hyperparameters_mortality_LODO.csv")
+hyperparameters = pd.read_csv("/data/home/joao.alves21/storage/results/hyperparameters_chronoage_LODO.csv")
 
 
 # Prepare data
-centered_sample_table, centered_exprs = center_data(sample_table, exprs)
+centered_sample_table, centered_exprs = center_data_chronological(sample_table, exprs)
 
-train_samples, test_samples = clean_samples(centered_sample_table)
+train_samples, test_samples = clean_samples_chronological(centered_sample_table)
 
 folds = lodo_splits(test_samples, train_samples)
 
@@ -31,7 +31,7 @@ nan_after = centered_exprs.isna().mean().mean() * 100
 print(f"Proportion of NAs before centering: {nan_before} \nProportion of NAs after centering: {nan_after}")
 
 # Run pipeline
-predictions = transcriptomic_clock_mortality_LODO(
+predictions = transcriptomic_clock_chronological_LODO(
     test_samples,
     centered_exprs,
     folds,
