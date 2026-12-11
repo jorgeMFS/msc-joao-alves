@@ -137,3 +137,8 @@ pip install -r requirements.txt
 ```r
 install.packages("Surrogate")
 ```
+# Pre-Registo
+
+DOI do pré-registo: 10.5281/zenodo.25060584
+
+Link : https://zenodo.org/records/25060585
