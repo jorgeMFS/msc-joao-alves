@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-from clocks.tage import tage_LODO
+from clocks.tage import tage_LODO_chronoage
 
 results = Path(__file__).resolve().parents[2] / "results"
 
