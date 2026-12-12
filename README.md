@@ -139,6 +139,6 @@ install.packages("Surrogate")
 ```
 # Pre-Registo
 
-DOI do pré-registo: 10.5281/zenodo.25060584
+DOI do pré-registo: 10.5281/zenodo.25060585
 
 Link : https://zenodo.org/records/25060585
