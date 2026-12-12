@@ -11,6 +11,7 @@ set.seed(123)
 ```{r}
 library(here)
 library(boot)
+library(stats)
 ```
 
 ## #3 Import Data
