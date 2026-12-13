@@ -16,7 +16,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-    def nao_convergiu(est, X, y):
+    def did_not_converge(est, X, y):
         en = est.named_steps["estimator"]
         return float(en.n_iter_ >= en.max_iter)
 
@@ -73,7 +73,7 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
             pipeline,
             grid,
             cv=GroupKFold(n_splits=5),
-            scoring={"r2": "r2", "nao_conv": nao_convergiu},
+            scoring={"r2": "r2", "no_convergence": did_not_converge},
             refit="r2",
             n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
         )
@@ -82,21 +82,21 @@ def clock_mortality_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
         elapsed_time = time.time() - start
 
-        splits = np.array([search.cv_results_[f"split{k}_test_nao_conv"] for k in range(5)])
-        n_falhas = int(np.isnan(splits).sum())
-        n_nao_conv = int(np.nansum(splits))
-        nao_conv_escolhido = int(np.nansum(splits[:, search.best_index_]))
+        splits = np.array([search.cv_results_[f"split{k}_test_no_convergence"] for k in range(5)])
+        n_fails = int(np.isnan(splits).sum())
+        n_no_convergence = int(np.nansum(splits))
+        no_convergence_chosen = int(np.nansum(splits[:, search.best_index_]))
         en_final = search.best_estimator_.named_steps["estimator"]
-        refit_nao_conv = int(en_final.n_iter_ >= en_final.max_iter)
+        refit_no_convergence = int(en_final.n_iter_ >= en_final.max_iter)
 
         data = pd.DataFrame({
             "Dataset": [dataset],
             "Alpha": [search.best_params_["estimator__alpha"]],
             "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
-            "Non Converged": [n_nao_conv],
-            "Non Converged (Best)": [nao_conv_escolhido],
-            "Failed Fits": [n_falhas],
-            "Refit Non Converged": [refit_nao_conv]
+            "Non Converged": [n_no_convergence],
+            "Non Converged (Best)": [no_convergence_chosen],
+            "Failed Fits": [n_fails],
+            "Refit Non Converged": [refit_no_convergence]
         })
 
         df = pd.concat([df, data], ignore_index=True)
@@ -115,7 +115,7 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
 
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-    def nao_convergiu(est, X, y):
+    def did_not_converge(est, X, y):
         en = est.named_steps["estimator"]
         return float(en.n_iter_ >= en.max_iter)
 
@@ -196,7 +196,7 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
             pipeline,
             grid,
             cv=GroupKFold(n_splits=5),
-            scoring={"r2": "r2", "nao_conv": nao_convergiu},
+            scoring={"r2": "r2", "no_convergence": did_not_converge},
             refit="r2",
             n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
         )
@@ -216,22 +216,22 @@ def clock_mortality_hyperparameters_LOIO(sample_table, exprs, folds, output_path
 
         elapsed_time = time.time() - start
 
-        splits = np.array([search.cv_results_[f"split{k}_test_nao_conv"] for k in range(5)])
-        n_falhas = int(np.isnan(splits).sum())
-        n_nao_conv = int(np.nansum(splits))
-        nao_conv_escolhido = int(np.nansum(splits[:, search.best_index_]))
+        splits = np.array([search.cv_results_[f"split{k}_test_no_convergence"] for k in range(5)])
+        n_fails = int(np.isnan(splits).sum())
+        n_no_convergence = int(np.nansum(splits))
+        no_convergence_chosen = int(np.nansum(splits[:, search.best_index_]))
         en_final = search.best_estimator_.named_steps["estimator"]
-        refit_nao_conv = int(en_final.n_iter_ >= en_final.max_iter)
+        refit_no_convergence = int(en_final.n_iter_ >= en_final.max_iter)
 
         data = pd.DataFrame({
                 "Dataset": [dataset],
                 "Family": [family],
                 "Alpha": [search.best_params_["estimator__alpha"]],
                 "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
-                "Non Converged": [n_nao_conv],
-                "Non Converged (Best)": [nao_conv_escolhido],
-                "Failed Fits": [n_falhas],
-                "Refit Non Converged": [refit_nao_conv]
+                "Non Converged": [n_no_convergence],
+                "Non Converged (Best)": [no_convergence_chosen],
+                "Failed Fits": [n_fails],
+                "Refit Non Converged": [refit_no_convergence]
             })
 
         df = pd.concat([df, data], ignore_index=True)
@@ -252,7 +252,7 @@ def clock_chronoage_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-    def nao_convergiu(est, X, y):
+    def did_not_converge(est, X, y):
         en = est.named_steps["estimator"]
         return float(en.n_iter_ >= en.max_iter)
 
@@ -309,7 +309,7 @@ def clock_chronoage_hyperparameters_LODO(sample_table, exprs, folds, output_path
             pipeline,
             grid,
             cv=GroupKFold(n_splits=5),
-            scoring={"r2": "r2", "nao_conv": nao_convergiu},
+            scoring={"r2": "r2", "no_convergence": did_not_converge},
             refit="r2",
             n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 1))
         )
@@ -318,21 +318,21 @@ def clock_chronoage_hyperparameters_LODO(sample_table, exprs, folds, output_path
 
         elapsed_time = time.time() - start
 
-        splits = np.array([search.cv_results_[f"split{k}_test_nao_conv"] for k in range(5)])
-        n_falhas = int(np.isnan(splits).sum())
-        n_nao_conv = int(np.nansum(splits))
-        nao_conv_escolhido = int(np.nansum(splits[:, search.best_index_]))
+        splits = np.array([search.cv_results_[f"split{k}_test_no_convergence"] for k in range(5)])
+        n_fails = int(np.isnan(splits).sum())
+        n_no_convergence = int(np.nansum(splits))
+        no_convergence_chosen = int(np.nansum(splits[:, search.best_index_]))
         en_final = search.best_estimator_.named_steps["estimator"]
-        refit_nao_conv = int(en_final.n_iter_ >= en_final.max_iter)
+        refit_no_convergence = int(en_final.n_iter_ >= en_final.max_iter)
 
         data = pd.DataFrame({
             "Dataset": [dataset],
             "Alpha": [search.best_params_["estimator__alpha"]],
             "L1 Ratio": [search.best_params_["estimator__l1_ratio"]],
-            "Non Converged": [n_nao_conv],
-            "Non Converged (Best)": [nao_conv_escolhido],
-            "Failed Fits": [n_falhas],
-            "Refit Non Converged": [refit_nao_conv]
+            "Non Converged": [n_no_convergence],
+            "Non Converged (Best)": [no_convergence_chosen],
+            "Failed Fits": [n_fails],
+            "Refit Non Converged": [refit_no_convergence]
         })
 
         df = pd.concat([df, data], ignore_index=True)

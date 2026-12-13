@@ -1,4 +1,4 @@
-# Corre o tAge do LODO e do LOIO a partir do repositorio
+# Runs tAge for LODO and LOIO on the predictions in the results folder
 import pandas as pd
 from pathlib import Path
 

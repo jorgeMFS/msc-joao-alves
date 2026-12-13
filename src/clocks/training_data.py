@@ -82,9 +82,9 @@ def clean_samples(sample_table):
 
 def center_data_chronological(sample_table, exprs):
 
-    # Relógio cronológico, o alvo é a idade normalizada pelo tempo de vida máximo da espécie,
-    # e a expressão e o alvo são centrados na mediana de todos os controlos do mesmo dataset e tecido
-    # (aqui os controlos não precisam de ter Expected_Hazard)
+    # Chronological clock: the target is age normalised by the maximum lifespan of the species.
+    # Expression and target are centred on the median of all controls of the same dataset and tissue
+    # (here the controls do not need an Expected_Hazard value).
 
     target = "Age.Chronological.Normalized_by_species_max_lifespan"
 
@@ -125,7 +125,8 @@ def center_data_chronological(sample_table, exprs):
 
 def clean_samples_chronological(sample_table):
 
-    # Teste igual ao do relógio de mortalidade, treino só com controlos (todos, com ou sem Expected_Hazard)
+    # Same test set as the mortality clock; the training set has controls only
+    # (all of them, with or without Expected_Hazard).
 
     test_samples = sample_table[
         ~((sample_table["Source"] == "GSE124772") & (sample_table["Tissue"] == "Liver"))
@@ -134,4 +135,3 @@ def clean_samples_chronological(sample_table):
     train_samples = test_samples[test_samples["Intervention"] == "Control"].reset_index(drop=True)
 
     return train_samples, test_samples
-

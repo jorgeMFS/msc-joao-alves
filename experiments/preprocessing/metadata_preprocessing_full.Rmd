@@ -17,7 +17,7 @@ data_annotation <- as.data.frame(
     guess_max=21474835))
 
 sample_ids <- read.csv(
-  here("results","table_zenodo_mpd_id.csv"),
+  here("data","curated","table_zenodo_mpd_id.csv"),
   fileEncoding="latin1")
 ```
 
@@ -69,7 +69,7 @@ data_annotation$Estimate.Lifespan.99.9th_percentile[
 ] = 1092
 ```
 
-## #5 Export File as .csv
+## #6 Export File as .csv
 
 ```{r}
 write.csv(data_annotation,

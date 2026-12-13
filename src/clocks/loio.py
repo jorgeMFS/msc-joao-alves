@@ -1,9 +1,9 @@
 """Leave one intervention out.
 
-O rótulo do relógio de mortalidade é o Expected_Hazard.log10 publicado,
-sem ser reconstruído em cada fold. Cada rótulo vem da curva de sobrevivência
-do grupo da própria amostra (espécie, estirpe, sexo e intervenção), e as
-amostras da família F e das que partilham componente com ela já saem do treino.
+The mortality clock label is the published Expected_Hazard.log10 and is not rebuilt in each fold.
+Each label comes from the survival curve of the sample's own group (species, strain, sex and
+intervention), and the samples of family F and of the families that share a component with it
+are removed from training.
 """
 import numpy as np
 import pandas as pd
