@@ -77,7 +77,7 @@ ci_1022
 result = data.frame(
   scenario = c("1092 days", "1022 days"),
   r_LODO = c(cor(-data$tAge.x, data$Lifespan_Effect.x),
-                       cor(-data_1022$tAge.x, data_1022$Lifespan_Effect.x)),
+             cor(-data_1022$tAge.x, data_1022$Lifespan_Effect.x)),
   r_LOIO = c(cor(-data$tAge.y, data$Lifespan_Effect.y),
              cor(-data_1022$tAge.y, data_1022$Lifespan_Effect.y)),
   difference = c(delta_r$t0, delta_r_1022$t0),
