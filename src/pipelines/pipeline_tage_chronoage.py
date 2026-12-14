@@ -1,4 +1,4 @@
-# Corre o tAge do LODO e do LOIO a partir do repositorio
+# Runs tAge for the chronological clock (LODO) on the predictions in the results folder
 import pandas as pd
 from pathlib import Path
 
@@ -9,4 +9,3 @@ results = Path(__file__).resolve().parents[2] / "results"
 pred_lodo = pd.read_csv(results / "predictions_age_LODO.csv")
 
 tage_LODO_chronoage(pred_lodo, results)
-
