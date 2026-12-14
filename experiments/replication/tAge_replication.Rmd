@@ -30,7 +30,7 @@ expression=read.csv(here("data","raw","Expression_data_absolute_rodents_Scaled.c
 
 ### Metadata
 
-Tabela só com ITPs
+Table only containing ITP Samples
 
 ```{r}
 metadata <- read.csv(here("results","table_Zenodo.csv"),

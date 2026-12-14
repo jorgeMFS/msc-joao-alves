@@ -32,7 +32,7 @@ cor_diff = function(data, indices) {
   d = data[indices,]
   r_LODO = cor(-d$tAge.x, d$Lifespan_Effect.x, method = "pearson")
   r_LODO_chronoage = cor(-d$tAge.y, d$Lifespan_Effect.y, method = "pearson")
-  r_diff = r_LODO_chronoage-r_LODO
+  r_diff = r_LODO-r_LODO_chronoage
   return(r_diff)
 }
 
