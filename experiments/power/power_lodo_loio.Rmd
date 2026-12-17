@@ -84,7 +84,7 @@ delta_corr <- function(data, indices) {
 ```{r}
 results <- data.frame()
 
-potencia <- data.frame(
+power <- data.frame(
   Intervention = paste0("Drug_", 1:nint),
   Lifespan = numeric(nint),
   Clock_LODO = numeric(nint),
@@ -113,7 +113,7 @@ for (correlation_LOIO in corr_LOIO) {
       effects <- simulated_data(
         corr_between_models = corr_value,
         corr_LOIO = correlation_LOIO)
-      df <- potencia
+      df <- power
       df[, 2:4] <- effects
       correlations=corr(df)
       delta_corr_values[i] <- correlations[[1]]
@@ -162,6 +162,6 @@ results
 
 ```{r}
 write.csv(results,
-          here("results","potencia_lodo_loio.csv"),
+          here("results","power_lodo_loio.csv"),
           row.names = FALSE)
 ```

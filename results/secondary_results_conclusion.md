@@ -1,0 +1,3 @@
+## Secondary Results Conclusion
+
+Given that, for both scenarios (GSE149029 controls' lifespan equal to 1092 or 1022 days), the lower limit of the interval is equal or less than 0, we cannot say the mortality clock's performance is superior to the chronological clock's. As the upper limit of the interval, in both scenarios, was lower than 0.17, we conclude that the mortality clock's advantage over the chronological clock's is inferior to the published value.

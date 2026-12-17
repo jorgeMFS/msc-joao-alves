@@ -77,7 +77,7 @@ for (scenario in names(nint_values)) {
   
   nint <- nint_values[scenario]
   
-  potencia <- data.frame(
+  power <- data.frame(
     Intervention = paste0("Drug_", 1:nint),
     Lifespan_Effect = numeric(nint),
     Chronological_Effect = numeric(nint),
@@ -88,7 +88,7 @@ for (scenario in names(nint_values)) {
     
     delta_corr_values <- replicate(1000, {
       effects <- simulated_data(target)
-      df <- potencia
+      df <- power
       df[, 2:4] <- effects
       corr(df)
     })
@@ -111,5 +111,5 @@ results
 ## #7 Export File
 
 ```{r}
-write.csv(results, here("results","potencia_results.csv"), row.names = FALSE)
+write.csv(results, here("results","power_results.csv"), row.names = FALSE)
 ```

@@ -1,0 +1,90 @@
+# Calculate R for LODO Chronoage and LOIO Mortality
+
+## #1 Reproducibility
+
+```{r}
+set.seed(123)
+```
+
+## #2 Load Packages
+
+```{r}
+library(here)
+library(boot)
+library(stats)
+```
+
+## #3 Import Data
+
+```{r}
+LODO_chronoage = read.csv(here("results","family_mean_LODO_chronoage.csv"))
+LOIO = read.csv(here("results","family_mean_LOIO.csv"))
+```
+
+## #4 Correlation Bootstrap
+
+```{r}
+data = merge(LODO_chronoage,LOIO, by = "Family")
+
+cor_diff = function(data, indices) {
+  d = data[indices,]
+  r_LODO_chronoage = stats::cor(-d$tAge.x, d$Lifespan_Effect.x, method = "pearson")
+  r_LOIO = stats::cor(-d$tAge.y, d$Lifespan_Effect.y, method = "pearson")
+  r_diff = r_LOIO-r_LODO_chronoage
+  return(r_diff)
+}
+
+delta_r = boot(
+  data = data,
+  statistic = cor_diff,
+  R = 10000
+)
+
+ci = boot.ci(delta_r, type = "perc", conf = 0.90)
+ci
+```
+
+## #5 Sensitivity with 1022 days in the GSE149029 controls
+
+The GSE149029 controls have 1092 days, the male maximum in Dollé et al. 2011. As their sex is unknown, the analysis is repeated with 1022 days, the female maximum. Only the lifespan effect of the groups of this dataset changes, because log(L_treated/1022) = log(L_treated/1092) + log(1092/1022). The family means are then recomputed as in tage.
+
+```{r}
+groups_LODO_chronoage = read.csv(here("results","tage_LODO_chronoage.csv"))
+groups_LOIO = read.csv(here("results","tage_LOIO.csv"))
+
+mean_1022 = function(groups) {
+  sel = groups$Dataset == "GSE149029"
+  groups$Lifespan_Effect[sel] = groups$Lifespan_Effect[sel] + log(1092/1022)
+  aggregate(cbind(tAge, Lifespan_Effect) ~ Family, data = groups, FUN = mean)
+}
+
+data_1022 = merge(mean_1022(groups_LODO_chronoage), mean_1022(groups_LOIO), by = "Family")
+
+set.seed(123)
+delta_r_1022 = boot(
+  data = data_1022,
+  statistic = cor_diff,
+  R = 10000
+)
+
+ci_1022 = boot.ci(delta_r_1022, type = "perc", conf = 0.90)
+ci_1022
+```
+
+## #6 Save Results
+
+```{r}
+result = data.frame(
+  scenario = c("1092 days", "1022 days"),
+  r_LODO_chronoage = c(cor(-data$tAge.x, data$Lifespan_Effect.x),
+             cor(-data_1022$tAge.x, data_1022$Lifespan_Effect.x)),
+  r_LOIO = c(cor(-data$tAge.y, data$Lifespan_Effect.y),
+             cor(-data_1022$tAge.y, data_1022$Lifespan_Effect.y)),
+  difference = c(delta_r$t0, delta_r_1022$t0),
+  CI90_lower = c(ci$percent[4], ci_1022$percent[4]),
+  CI90_upper = c(ci$percent[5], ci_1022$percent[5])
+)
+result
+
+write.csv(result, here("results","secondary_result.csv"), row.names = FALSE)
+```

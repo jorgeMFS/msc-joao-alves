@@ -12,7 +12,7 @@ library(stringr)
 ```{r}
 metadata = read.csv(here("results","table_Zenodo_full.csv"))
 
-ifc = read.csv(here("protocol","interventions_families_components.csv"),
+ifc = read.csv(here("data","curated","interventions_families_components.csv"),
                na.strings = "")
 ```
 

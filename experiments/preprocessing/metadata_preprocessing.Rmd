@@ -13,7 +13,7 @@ library(stringr)
 ```{r}
 data_annotation <- as.data.frame(read_excel(here("data","raw","Data_annotation_absolute_rodents.xlsx"),guess_max=21474835))
 
-sample_ids <- read.csv(here("results","table_zenodo_mpd_id.csv"), fileEncoding="latin1")
+sample_ids <- read.csv(here("data","curated","table_zenodo_mpd_id.csv"), fileEncoding="latin1")
 ```
 
 ## #3 Remove Non-ITP Samples
