@@ -20,10 +20,10 @@ hyperparameters = pd.read_csv("/data/home/joao.alves21/storage/results/hyperpara
 
 centered_sample_table, centered_exprs = center_data(sample_table, exprs)
 
+train_samples, test_samples = clean_samples(centered_sample_table)
+
 lodo =  lodo_splits(test_samples, train_samples)
 loio = loio_splits(test_samples, train_samples)
-
-train_samples, test_samples = clean_samples(centered_sample_table)
 
 predictions = lodo_control_mortality(
     test_samples,
