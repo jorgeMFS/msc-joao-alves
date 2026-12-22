@@ -25,10 +25,15 @@ def lodo_control_mortality(sample_table, exprs, lodo_splits, loio_splits, hyperp
             return X.loc[:, self.mask_]
 
     n_lost = {}
+    additional_info = {"Dataset": [], "Family": [], "n_lost": []}
 
     for (dataset, family), (loio_train, loio_test) in loio_splits.items():
         lodo_train, lodo_test = lodo_splits[dataset]
         n_lost[(dataset, family)] = len(lodo_train) - len(loio_train)
+
+        additional_info["Dataset"].append(dataset)
+        additional_info["Family"].append(family)
+        additional_info["n_lost"].append(n_lost[(dataset, family)])
 
     predictions_list = []
     non_convergence = []
@@ -111,6 +116,7 @@ def lodo_control_mortality(sample_table, exprs, lodo_splits, loio_splits, hyperp
             fold_predictions["LOIO_Family"] = family
             fold_predictions["Repetition"] = seed
             fold_predictions["Predicted_Expected_Hazard"] = y_pred
+            
 
             predictions_list.append(fold_predictions)
 
@@ -125,6 +131,12 @@ def lodo_control_mortality(sample_table, exprs, lodo_splits, loio_splits, hyperp
     pd.DataFrame(non_convergence).to_csv(
         output_path / "non_convergence_LODO_control.csv",
         index=False
+    )
+
+    pd.DataFrame(additional_info).to_csv(
+        output_path / "additional_info_mortality_LODO_control.csv",
+        index=False,
+        encoding="utf-8"
     )
 
     return predictions
