@@ -506,7 +506,7 @@ def tage_LODO_mortality_control(prediction_table, output_path):
 
     df["Treated"] = (df["Intervention"] != "Control").astype(int)
 
-    for (dataset, family), pair_df in df.groupby(
+    for (repetition, lodo_dataset, lodo_family), pair_df in df.groupby(
         ["Repetition", "LODO_Dataset", "LODO_Family"]
     ):
 
@@ -578,8 +578,8 @@ def tage_LODO_mortality_control(prediction_table, output_path):
 
                 values.append({
                     "Repetition": repetition,
-                    "LODO_Dataset": dataset,
-                    "LODO_Family": family,
+                    "LODO_Dataset": lodo_dataset,
+                    "LODO_Family": lodo_family,
                     "Dataset": dataset,
                     "Strain": strain,
                     "Sex": sex,
@@ -596,9 +596,13 @@ def tage_LODO_mortality_control(prediction_table, output_path):
 
     values = values.drop_duplicates(
         subset=[
-            "Repetition"
-            "LODO_Dataset", "LODO_Family",
-            "Dataset", "Strain", "Sex", "Intervention"
+            "Repetition",
+            "LODO_Dataset",
+            "LODO_Family",
+            "Dataset",
+            "Strain",
+            "Sex",
+            "Intervention"
         ]
     )
     
