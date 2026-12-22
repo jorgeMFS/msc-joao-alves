@@ -1,4 +1,4 @@
-# Semana 13 (2026-12-14 a 2026-12-20)
+# Semana 12 (2026-12-07 a 2026-12-13)
 
 **Horas dedicadas:** ~10 h · **Bloco do plano:** LOIO
 
@@ -6,11 +6,16 @@
 
 ## 1. Lido
 
-Nada
+Artigos diversos para a tese
 
 ## 2. Escrito
 
-- Início do artigo para o arising matters
+- Tabela do efeito das intervenções relacionada com os hallmarks of aging.
+- Aging clocks
+- Introdução a machine learning
+
+- Conclusão da hipótese primária
+- Conclusão da hipótese secundária
 
 ## 3. Executado
 
