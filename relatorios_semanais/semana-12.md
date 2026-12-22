@@ -19,7 +19,7 @@ Artigos diversos para a tese
 
 ## 3. Executado
 
-- **Comando/notebook:** `src/clocks/tage_control.py.py`
+- **Comando/notebook:** `src/clocks/tage_control.py`
 - **Entrada:** `results/predictions_age_LODO.csv`, `results/predictions_mortality_LODO.csv`, `results/predictions_mortality_LOIO.csv`
 - **Resultado:** Calculo do tAge e lifespan effect para LOIO e LODO mortality e LODO chronoage
 - - **Guardado:** `results/tage_LODO.csv.csv`, `results/tage_LOIO.csv`, `results/tage_LODO_chronoage.csv`, `results/family_mean_LODO.csv`, `results/family_mean_LOIO.csv`, `results/family_mean_LODO_chronoage.csv`
