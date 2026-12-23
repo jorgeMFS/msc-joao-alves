@@ -21,27 +21,45 @@ LODO_control = read.csv(here("results","family_mean_LODO_mortality_control.csv")
 LOIO = read.csv(here("results","family_mean_LOIO.csv"))
 ```
 
-## #4 Correlation Bootstrap
+## #4 One row per family
+
+Each family gets one row with the tAge of the 10 LODO_control models (tAge_0 to tAge_9), the tAge of LOIO and the lifespan effect. This way the bootstrap resamples families, and each family carries its 10 repetitions with it.
 
 ```{r}
-data = merge(LODO_control, LOIO, by = "Family")
+reps = 0:9
 
-cor_diff = function(data, indices) {
-  d = data[indices,]
-  r_LODO_control = sapply(1:9, function(rep) {
-    groups = LODO_control[LODO_control$Repetition == rep,]
-    groups = groups[match(d$Family, groups$Family),]
-    cor(-groups$tAge, groups$Lifespan_Effect, method = "pearson")
-  })
-  r_LODO_control = mean(r_LODO_control)
-  r_LOIO = cor(-d$tAge.y, d$Lifespan_Effect.y, method = "pearson")
-  r_diff = r_LODO_control-r_LOIO
-  return(r_diff)
+wide_table = function(LODO_control, LOIO) {
+  wide = reshape(LODO_control[, c("Family", "Repetition", "tAge")],
+                 idvar = "Family", timevar = "Repetition",
+                 direction = "wide", sep = "_")
+  loio = LOIO[, c("Family", "tAge", "Lifespan_Effect")]
+  names(loio)[names(loio) == "tAge"] = "tAge_LOIO"
+  merge(wide, loio, by = "Family")
 }
 
-LODO_control = read.csv(here("results","tage_LODO_mortality_control.csv"))
-LOIO = read.csv(here("results","tage_LOIO.csv"))
+data = wide_table(LODO_control, LOIO)
+nrow(data)
+```
 
+## #5 Correlation Bootstrap
+
+As in the preregistration, r_LODO_control is the mean of the 10 r values (one per LODO_control model), calculated inside each bootstrap resample.
+
+```{r}
+r_LODO_control_mean = function(d) {
+  mean(sapply(reps, function(k) cor(-d[[paste0("tAge_", k)]], d$Lifespan_Effect)))
+}
+
+r_LOIO_value = function(d) {
+  cor(-d$tAge_LOIO, d$Lifespan_Effect)
+}
+
+cor_diff = function(data, indices) {
+  d = data[indices, ]
+  r_LODO_control_mean(d) - r_LOIO_value(d)
+}
+
+set.seed(123)
 delta_r = boot(
   data = data,
   statistic = cor_diff,
@@ -52,21 +70,26 @@ ci = boot.ci(delta_r, type = "perc", conf = 0.90)
 ci
 ```
 
-## #5 Sensitivity with 1022 days in the GSE149029 controls
+## #6 Sensitivity with 1022 days in the GSE149029 controls
 
-The GSE149029 controls have 1092 days, the male maximum in Dollé et al. 2011. As their sex is unknown, the analysis is repeated with 1022 days, the female maximum. Only the lifespan effect of the groups of this dataset changes, because log(L_treated/1022) = log(L_treated/1092) + log(1092/1022). The family means are then recomputed as in tage.
+The GSE149029 controls have 1092 days, the male maximum in Dollé et al. 2011. As their sex is unknown, the analysis is repeated with 1022 days, the female maximum. Only the lifespan effect of the groups of this dataset changes, because log(L_treated/1022) = log(L_treated/1092) + log(1092/1022). The family means are then recomputed as in tage, for each repetition.
 
 ```{r}
 groups_LODO_control = read.csv(here("results","tage_LODO_mortality_control.csv"))
 groups_LOIO = read.csv(here("results","tage_LOIO.csv"))
 
-mean_1022 = function(groups) {
+shift_1022 = function(groups) {
   sel = groups$Dataset == "GSE149029"
   groups$Lifespan_Effect[sel] = groups$Lifespan_Effect[sel] + log(1092/1022)
-  aggregate(cbind(tAge, Lifespan_Effect) ~ Family, data = groups, FUN = mean)
+  groups
 }
 
-data_1022 = merge(mean_1022(groups_LODO_control), mean_1022(groups_LOIO), by = "Family")
+LODO_control_1022 = aggregate(cbind(tAge, Lifespan_Effect) ~ Family + Repetition,
+                              data = shift_1022(groups_LODO_control), FUN = mean)
+LOIO_1022 = aggregate(cbind(tAge, Lifespan_Effect) ~ Family,
+                      data = shift_1022(groups_LOIO), FUN = mean)
+
+data_1022 = wide_table(LODO_control_1022, LOIO_1022)
 
 set.seed(123)
 delta_r_1022 = boot(
@@ -79,15 +102,15 @@ ci_1022 = boot.ci(delta_r_1022, type = "perc", conf = 0.90)
 ci_1022
 ```
 
-## #6 Save Results
+## #7 Save Results
+
+The difference has to be equal to r_LODO_control minus r_LOIO in the same row.
 
 ```{r}
 result = data.frame(
   scenario = c("1092 days", "1022 days"),
-  r_LODO_control = c(cor(-data$tAge.x, data$Lifespan_Effect.x),
-             cor(-data_1022$tAge.x, data_1022$Lifespan_Effect.x)),
-  r_LOIO = c(cor(-data$tAge.y, data$Lifespan_Effect.y),
-             cor(-data_1022$tAge.y, data_1022$Lifespan_Effect.y)),
+  r_LODO_control = c(r_LODO_control_mean(data), r_LODO_control_mean(data_1022)),
+  r_LOIO = c(r_LOIO_value(data), r_LOIO_value(data_1022)),
   difference = c(delta_r$t0, delta_r_1022$t0),
   CI90_lower = c(ci$percent[4], ci_1022$percent[4]),
   CI90_upper = c(ci$percent[5], ci_1022$percent[5])
