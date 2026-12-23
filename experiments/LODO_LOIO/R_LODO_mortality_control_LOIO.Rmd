@@ -28,11 +28,19 @@ data = merge(LODO_control, LOIO, by = "Family")
 
 cor_diff = function(data, indices) {
   d = data[indices,]
-  r_LODO_control = cor(-d$tAge.x, d$Lifespan_Effect.x, method = "pearson")
+  r_LODO_control = sapply(1:9, function(rep) {
+    groups = LODO_control[LODO_control$Repetition == rep,]
+    groups = groups[match(d$Family, groups$Family),]
+    cor(-groups$tAge, groups$Lifespan_Effect, method = "pearson")
+  })
+  r_LODO_control = mean(r_LODO_control)
   r_LOIO = cor(-d$tAge.y, d$Lifespan_Effect.y, method = "pearson")
   r_diff = r_LODO_control-r_LOIO
   return(r_diff)
 }
+
+LODO_control = read.csv(here("results","tage_LODO_mortality_control.csv"))
+LOIO = read.csv(here("results","tage_LOIO.csv"))
 
 delta_r = boot(
   data = data,
