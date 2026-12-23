@@ -1,0 +1,132 @@
+# Calculate R for LODO Chronoage and LOIO Mortality
+
+## #1 Reproducibility
+
+```{r}
+set.seed(123)
+```
+
+## #2 Load Packages
+
+```{r}
+library(here)
+library(boot)
+library(stats)
+library(dplyr)
+```
+
+## #3 Import Data
+
+```{r}
+chronoage = read.csv(here("results","tage_LODO_chronoage.csv"))
+mortality = read.csv(here("results","tage_LOIO.csv"))
+```
+
+## #4 Correlation Bootstrap
+
+```{r}
+bootstrap_cor = function(data, level) {
+  
+  families = unique(data$Family)
+  
+  bootstrap = replicate(10000, {
+    
+    sampled_families = sample(families, length(families), replace = TRUE)
+    
+    d = do.call(rbind, lapply(sampled_families, function(f) {
+      data[data$Family == f, ]
+    }))
+    
+    if (level == "family") {
+      d = aggregate(cbind(tAge, Lifespan_Effect) ~ Family,
+                    data = d, FUN = mean)
+    }
+    
+    cor(-d$tAge, d$Lifespan_Effect, method = "pearson")
+  })
+  
+  if (level == "family") {
+    data = aggregate(cbind(tAge, Lifespan_Effect) ~ Family,
+                     data = data, FUN = mean)
+  }
+  
+  r = cor(-data$tAge, data$Lifespan_Effect, method = "pearson")
+  
+  ci = quantile(bootstrap, probs = c(0.05, 0.95), na.rm = TRUE)
+  
+  data.frame(
+    Clock = ifelse(level == "group", "Chronological", "Chronological"),
+    Analysis = level,
+    r = r,
+    CI90_lower = ci[1],
+    CI90_upper = ci[2]
+  )
+}
+```
+
+## #5 Sensitivity with 1022 days in the GSE149029 controls
+
+The GSE149029 controls have 1092 days, the male maximum in Dollé et al. 2011. As their sex is unknown, the analysis is repeated with 1022 days, the female maximum. Only the lifespan effect of the groups of this dataset changes, because log(L_treated/1022) = log(L_treated/1092) + log(1092/1022). The family means are then recomputed as in tage.
+
+```{r}
+mortality_1022 = function(data) {
+  sel = data$Dataset == "GSE149029"
+  data$Lifespan_Effect[sel] = data$Lifespan_Effect[sel] + log(1092/1022)
+  data
+}
+
+# Chronological
+chrono_group = bootstrap_cor(chronoage, "group")
+chrono_family = bootstrap_cor(chronoage, "family")
+
+# Mortality: 1092 days
+mortality_group = bootstrap_cor(mortality, "group")
+mortality_family = bootstrap_cor(mortality, "family")
+
+# Mortality: 1022 days
+mortality_1022_data = mortality_1022(mortality)
+
+mortality_group_1022 = bootstrap_cor(mortality_1022_data, "group")
+mortality_family_1022 = bootstrap_cor(mortality_1022_data, "family")
+```
+
+## #6 Create Table
+
+```{r}
+result = bind_rows(
+  chrono_group,
+  chrono_family,
+  mortality_group,
+  mortality_family,
+  mortality_group_1022,
+  mortality_family_1022
+)
+
+result$Clock[3:6] = "Mortality"
+
+result$Scenario = c(
+  "NA",
+  "NA",
+  "1092 days",
+  "1092 days",
+  "1022 days",
+  "1022 days"
+)
+
+result = result[, c(
+  "Clock", "Analysis", "Scenario",
+  "r", "CI90_lower", "CI90_upper"
+)]
+
+result
+```
+
+## #7 Save Results
+
+```{r}
+write.csv(
+  result,
+  here("results", "correlation_results.csv"),
+  row.names = FALSE
+)
+```
