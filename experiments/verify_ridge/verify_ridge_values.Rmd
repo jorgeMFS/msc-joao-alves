@@ -1,0 +1,31 @@
+# Ridge Verification Values
+
+## #1 Load Packages
+
+```{r}
+library(here)
+```
+
+## #2 Import Data
+
+```{r}
+ridge = read.csv(here("results","ridge_vs_elasticnet.csv"))
+```
+
+## #3 Create Results
+
+```{r}
+results = data.frame(
+  "Min_Correlation_Predictions_and_Ridge" = min(ridge$Prediction_correlation),
+  "Mean_Correlation_Predictions_and_Ridge" = mean(ridge$Prediction_correlation),
+  "Greatest Difference" = max(ridge$Greatest_difference),
+  "Mean Difference" = mean(ridge$Greatest_difference),
+  "Max_Ridge_Predictions_Standard_Deviation" = max(ridge$Ridge_prediction_std),
+  "Mean_Ridge_Predictions_Standard_Deviation" = mean(ridge$Ridge_prediction_std))
+```
+
+## #4 Export Results
+
+```{r}
+write.csv(results, here("results","ridge_vs_elasticnet_values.csv"), row.names = FALSE)
+```
