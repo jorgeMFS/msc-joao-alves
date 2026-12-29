@@ -1,0 +1,135 @@
+# Comparing published and actual results
+
+## 1 Load Packages
+
+```{r}
+library(here)
+library(ggplot2)
+library(showtext)
+```
+
+## #2 Import Data
+
+```{r}
+results = read.csv(here("results", "correlation_results.csv"))
+```
+
+## #3 Select Data
+
+```{r}
+data = data.frame(
+  Scenario = c(
+    "Published", "Published",
+    "This study, per group", "This study, per group",
+    "This study, per family", "This study, per family"
+  ),
+  Clock = c(
+    "Chronological", "Mortality",
+    "Chronological", "Mortality",
+    "Chronological", "Mortality"
+  ),
+  r = c(
+    0.36, 0.53,
+    results$r[results$Clock == "Chronological" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$r[results$Clock == "Mortality" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$r[results$Clock == "Chronological" & results$Analysis == "family" & results$Scenario == "1092 days"],
+    results$r[results$Clock == "Mortality" & results$Analysis == "family" & results$Scenario == "1092 days"]
+  ),
+  CI_lower = c(
+    NA, NA,
+    results$CI90_lower[results$Clock == "Chronological" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$CI90_lower[results$Clock == "Mortality" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$CI90_lower[results$Clock == "Chronological" & results$Analysis == "family" & results$Scenario == "1092 days"],
+    results$CI90_lower[results$Clock == "Mortality" & results$Analysis == "family" & results$Scenario == "1092 days"]
+  ),
+  CI_upper = c(
+    NA, NA,
+    results$CI90_upper[results$Clock == "Chronological" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$CI90_upper[results$Clock == "Mortality" & results$Analysis == "group" & results$Scenario == "1092 days"],
+    results$CI90_upper[results$Clock == "Chronological" & results$Analysis == "family" & results$Scenario == "1092 days"],
+    results$CI90_upper[results$Clock == "Mortality" & results$Analysis == "family" & results$Scenario == "1092 days"]
+  )
+)
+
+data$Scenario = factor(
+  data$Scenario,
+  levels = c(
+    "Published",
+    "This study, per group",
+    "This study, per family"
+  )
+)
+```
+
+## #4 Create Graph
+
+```{r}
+graph = ggplot(data, aes(x = Scenario, y = r,
+                         colour = Clock, shape = Clock)) +
+  geom_errorbar(
+    aes(ymin = CI_lower, ymax = CI_upper),
+    position = position_dodge(0.5),
+    width = 0.08,
+    linewidth = 0.5,
+    na.rm = TRUE
+  ) +
+  geom_point(
+    position = position_dodge(0.5),
+    size = 2.2
+  ) +
+  scale_colour_manual(values = c(
+    "Chronological" = "#2878A8",
+    "Mortality" = "#F08C28"
+  )) +
+  scale_shape_manual(values = c(
+    "Chronological" = 16,
+    "Mortality" = 15
+  )) +
+  scale_x_discrete(labels = c(
+    "This study, per group" = "This study,\nper group",
+    "This study, per family" = "This study,\nper family"
+  )) +
+  scale_y_continuous(
+    limits = c(0, 0.8),
+    breaks = seq(0, 0.8, 0.1),
+    expand = expansion(mult = c(0, 0.04))
+  ) +
+  labs(
+    x = NULL,
+    y = "Correlation with Lifespan Effect (r)",
+    colour = NULL,
+    shape = NULL
+  ) +
+  theme_minimal(base_family = "source", base_size = 7) +
+  theme(
+    text = element_text(family = "source"),
+    axis.text = element_text(
+      size = 6,
+      colour = "#222222"
+    ),
+    axis.title.y = element_text(
+      size = 7,
+      margin = margin(r = 6)
+    ),
+    legend.text = element_text(size = 6),
+    legend.position = "bottom",
+    legend.key.width = unit(0.4, "cm"),
+    legend.spacing.x = unit(0.2, "cm"),
+    panel.grid.minor = element_blank()
+  )
+
+graph
+```
+
+## #5 Export File
+
+```{r}
+ggsave(
+  here("results", "published_vs_study.pdf"),
+  graph,
+  width = 89,
+  height = 75,
+  units = "mm",
+  bg = "white"
+)
+```
