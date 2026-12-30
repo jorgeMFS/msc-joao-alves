@@ -86,7 +86,7 @@ table_c, exprs_c = center_data(table, exprs)
 train, test = clean_samples(table_c)
 
 table_chronological, exprs_chronological = center_data_chronological(table, exprs)
-train_chronological, test_chronological = clean_samples(table_chronological)
+train_chronological, test_chronological = clean_samples_chronological(table_chronological)
 
 
 #LODO mortality
