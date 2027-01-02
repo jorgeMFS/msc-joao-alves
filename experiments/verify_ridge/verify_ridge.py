@@ -12,7 +12,7 @@ from clocks.lodo import lodo_splits
 from clocks.loio import loio_splits
 from clocks.training_data import center_data, clean_samples, center_data_chronological, clean_samples_chronological
 
-DATA = "/projects/F202608830CPCAA0/data/"
+DATA = Path(__file__).resolve().parents[2] / "data" / "raw"
 
 
 class GeneFilter(BaseEstimator, TransformerMixin):

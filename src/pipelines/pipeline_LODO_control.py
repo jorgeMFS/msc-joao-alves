@@ -5,18 +5,18 @@ from clocks.lodo_mortality_control import lodo_control_mortality
 from clocks.lodo import lodo_splits
 from clocks.loio import loio_splits
 
+results = Path(__file__).resolve().parents[2] / "results"
+
+data = Path(__file__).resolve().parents[2] / "data" / "raw"
 
 # Load data
-exprs = pd.read_csv(
-    "/data/home/joao.alves21/storage/data/Expression_data_absolute_rodents_Scaled.csv",
+exprs = pd.read_csv(data / "Expression_data_absolute_rodents_Scaled.csv",
     index_col=0
 )
 
-sample_table = pd.read_csv(
-    "/data/home/joao.alves21/storage/data/table_Zenodo_complete.csv"
-)
+sample_table = pd.read_csv(results / "table_Zenodo_complete.csv")
 
-hyperparameters = pd.read_csv("/data/home/joao.alves21/storage/results/hyperparameters_mortality_LODO.csv")
+hyperparameters = pd.read_csv(results / "hyperparameters_chronoage_LODO.csv")
 
 centered_sample_table, centered_exprs = center_data(sample_table, exprs)
 
@@ -31,6 +31,6 @@ predictions = lodo_control_mortality(
     lodo,
     loio,
     hyperparameters,
-    "/data/home/joao.alves21/storage/results",
+    results,
 )
 

@@ -6,7 +6,6 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.exceptions import ConvergenceWarning
 from pathlib import Path
 import pandas as pd
-import numpy as np
 import warnings
 
 

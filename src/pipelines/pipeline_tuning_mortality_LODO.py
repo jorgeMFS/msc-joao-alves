@@ -5,17 +5,16 @@ from clocks.training_data import center_data, clean_samples
 from clocks.lodo import lodo_splits
 from clocks.hyperparameter_tuning import clock_mortality_hyperparameters_LODO
 
+results = Path(__file__).resolve().parents[2] / "results"
+
+data = Path(__file__).resolve().parents[2] / "data" / "raw"
 
 # Load data
-exprs = pd.read_csv(
-    "/data/home/joao.alves21/storage/data/Expression_data_absolute_rodents_Scaled.csv",
+exprs = pd.read_csv(data / "Expression_data_absolute_rodents_Scaled.csv",
     index_col=0
 )
 
-sample_table = pd.read_csv(
-    "/data/home/joao.alves21/storage/data/table_Zenodo_complete.csv"
-)
-
+sample_table = pd.read_csv(results / "table_Zenodo_complete.csv")
 
 # Prepare data
 centered_sample_table, centered_exprs = center_data(sample_table, exprs)
@@ -33,5 +32,5 @@ df = clock_mortality_hyperparameters_LODO(
     test_samples,
     centered_exprs,
     folds,
-    "/data/home/joao.alves21/storage/results",
+    results,
 )
